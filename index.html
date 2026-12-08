@@ -63,7 +63,7 @@
       <form id="login-form" class="p-8 space-y-4">
         <div>
           <label class="block text-xs font-semibold text-slate-700 uppercase mb-1.5">Email / User ID</label>
-          <input type="email" id="login-email" required placeholder="admin@company.com"
+          <input type="email" id="login-email" required placeholder="protrack1313@gmail.com"
             class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-protrack-700" />
         </div>
         <div>
@@ -523,9 +523,9 @@
     const EXPIRY_WARNING_DAYS = 30;
     const PROTRACK_LOGO_URL = '';
 
-    // Add any Admin email IDs here (lowercase or any case) as a guaranteed fallback alongside user_profiles.role = 'admin'
+    // Admin Email IDs (case-insensitive)
     const ADMIN_EMAILS = [
-      'admin@protrack.local'
+      'protrack1313@gmail.com'
     ];
 
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -760,28 +760,24 @@
     }
 
     function refreshExecutiveDashboard() {
-      const scopePortals = isAdminUser ? allPortals : (activePortal && activePortal.id ? [activePortal] : (activePortal ? [activePortal] : []));
+      const scopePortals = isAdminUser ? allPortals : (activePortal ? [activePortal] : []);
       const { expiring, expired, totalEmployees } = collectAllAlertsFromPortals(scopePortals);
 
-      // KPIs
       document.getElementById('kpi-total-companies').textContent = scopePortals.length;
       document.getElementById('kpi-expiring-30').textContent = expiring.length;
       document.getElementById('kpi-expired-docs').textContent = expired.length;
       document.getElementById('kpi-total-employees').textContent = totalEmployees;
 
-      // Sidebar badges
       document.getElementById('badge-nav-alerts').textContent = expiring.length + expired.length;
       document.getElementById('badge-nav-companies').textContent = scopePortals.length;
       document.getElementById('badge-nav-expiring').textContent = expiring.length;
       document.getElementById('badge-nav-expired').textContent = expired.length;
 
-      // Dashboard Expiring List
       const expBox = document.getElementById('dash-expiring-list');
       expBox.innerHTML = expiring.length
         ? expiring.slice(0, 6).map(a => renderAlertRow(a, 'amber')).join('')
         : `<p class="text-xs text-slate-400 py-6 text-center">No documents expiring within 30 days.</p>`;
 
-      // Dashboard Expired List
       const deadBox = document.getElementById('dash-expired-list');
       deadBox.innerHTML = expired.length
         ? expired.slice(0, 6).map(a => renderAlertRow(a, 'red')).join('')
@@ -789,7 +785,6 @@
 
       renderCompanyDirectory();
 
-      // Editor badges
       const p = activePortal || emptyPortal();
       document.getElementById('badge-cr-expiry').innerHTML = getExpiryStatus(p.cr_expiry).badgeHtml;
       document.getElementById('badge-baladiya-expiry').innerHTML = getExpiryStatus(p.baladiya_expiry).badgeHtml;
@@ -837,7 +832,7 @@
       });
 
       if (!list.length) {
-        box.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">No matching company profiles found.</div>`;
+        box.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">No matching company profiles found. Click "+ Add Company" to create one.</div>`;
         return;
       }
 
@@ -979,19 +974,16 @@
       if (!user) return false;
       const emailLower = (user.email || '').toLowerCase();
 
-      // 1. Check ADMIN_EMAILS fallback list
       if (ADMIN_EMAILS.map(x => x.toLowerCase()).includes(emailLower)) {
         return true;
       }
 
-      // 2. Check Supabase Auth metadata
       const appRole = (user.app_metadata && user.app_metadata.role) || '';
       const userRole = (user.user_metadata && user.user_metadata.role) || '';
       if (appRole === 'admin' || userRole === 'admin') {
         return true;
       }
 
-      // 3. Check user_profiles table
       const { data: profile } = await db
         .from('user_profiles')
         .select('role')
@@ -1008,7 +1000,6 @@
 
       document.getElementById('login-view').classList.add('hidden');
       document.getElementById('app-view').classList.remove('hidden');
-
       document.getElementById('sidebar-user-email').textContent = user.email || '';
 
       const rolePill = document.getElementById('role-pill');
@@ -1068,7 +1059,6 @@
     function setSidebarView(viewName) {
       currentSidebarView = viewName;
 
-      // Close mobile drawer if open
       if (window.innerWidth < 1024) {
         document.getElementById('sidebar-panel').classList.add('hidden');
       }
@@ -1081,7 +1071,6 @@
       vFiltered.classList.add('hidden');
       vEditor.classList.add('hidden');
 
-      // Reset nav styles
       ['dashboard', 'companies', 'expiring', 'expired', 'editor'].forEach(k => {
         const btn = document.getElementById('nav-' + k);
         if (btn) {
