@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProTrack | Company &amp; Employee Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            navy: { 800: '#1e293b', 900: '#0f172a', 950: '#020617' },
+            protrack: { 600: '#0284c7', 700: '#0369a1', 800: '#075985' }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    @media print {
+      body { background: #ffffff !important; }
+      body > *:not(#print-sheet-modal) { display: none !important; }
+      #print-sheet-modal {
+        position: static !important;
+        display: block !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+      #print-sheet-content {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: 100% !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- TOAST -->
+  <div id="toast-box" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-view" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-navy-950 via-navy-900 to-slate-900 p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden border border-slate-200">
+      <div class="bg-navy-900 px-8 py-8 text-center">
+        <div id="login-protrack-logo" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-protrack-600 to-protrack-800 text-white font-extrabold text-xl flex items-center justify-center mx-auto mb-3 shadow-lg overflow-hidden">
+          PT
+        </div>
+        <h1 class="text-2xl font-extrabold text-white tracking-tight">ProTrack</h1>
+        <p class="text-xs text-slate-400 mt-1">Company &amp; Employee Portal • Sign in with your assigned account</p>
+      </div>
+
+      <form id="login-form" class="p-8 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1.5">Email / User ID</label>
+          <input type="email" id="login-email" required placeholder="user@company.com"
+            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-protrack-700" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1.5">Password</label>
+          <input type="password" id="login-password" required placeholder="••••••••"
+            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-protrack-700" />
+        </div>
+        <p id="login-error" class="hidden text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl p-3"></p>
+        <button type="submit" id="login-btn"
+          class="w-full py-3 rounded-xl bg-protrack-700 hover:bg-protrack-800 text-white font-semibold text-sm shadow-md transition">
+          Sign In
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- AUTHENTICATED SHELL -->
+  <div id="app-view" class="hidden flex-1 flex flex-col">
+    <!-- TOP BAR -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div id="header-protrack-logo" class="w-11 h-11 rounded-xl bg-gradient-to-br from-protrack-600 to-protrack-800 text-white font-extrabold text-sm flex items-center justify-center overflow-hidden shrink-0">
+          PT
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-protrack-700">ProTrack</span>
+            <span class="text-slate-300">•</span>
+            <h2 id="header-title" class="text-base sm:text-lg font-bold text-slate-900">Company Portal</h2>
+          </div>
+          <p id="header-subtitle" class="text-xs text-slate-500"></p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-tab-company" onclick="switchWorkspaceTab('company')"
+          class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-navy-900 text-white transition">
+          My Company &amp; Employees
+        </button>
+        <button id="btn-tab-admin" onclick="switchWorkspaceTab('admin')"
+          class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold bg-protrack-700 hover:bg-protrack-800 text-white transition">
+          Admin Panel
+        </button>
+        <button onclick="openPrintSheet()"
+          class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 inline-flex items-center gap-1.5 transition">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+          <span>Print / PDF</span>
+        </button>
+        <button onclick="logout()" title="Sign Out"
+          class="p-2 rounded-xl bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-600 transition">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-8 space-y-6">
+
+      <!-- ADMIN PANEL (ONLY VISIBLE TO ADMIN ROLE) -->
+      <section id="admin-section" class="hidden space-y-5">
+        <div class="bg-navy-900 text-white rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded bg-protrack-700">ProTrack Admin</span>
+            <h3 class="text-lg font-bold mt-1.5">All Companies &amp; User Assignments</h3>
+            <p class="text-xs text-slate-300 mt-0.5">Assign user email per company, inspect/edit/print/download any company's data.</p>
+          </div>
+          <button onclick="createNewCompanySlot()"
+            class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>+ Assign New Company</span>
+          </button>
+        </div>
+
+        <div id="admin-companies-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- SINGLE COMPANY & EMPLOYEES WORKSPACE -->
+      <section id="company-section" class="space-y-6">
+        <!-- Company Info Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div class="flex items-center gap-3.5">
+              <div id="company-logo-preview" class="w-14 h-14 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 font-bold text-xs overflow-hidden shrink-0">
+                Logo
+              </div>
+              <div>
+                <h3 class="text-sm font-bold uppercase tracking-wider text-navy-900">Company Information</h3>
+                <p class="text-xs text-slate-500">Single company profile, logo &amp; registration details</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                <i data-lucide="image-plus" class="w-3.5 h-3.5 text-protrack-700"></i>
+                <span id="company-logo-btn-text">Upload Company Logo (Max 300 KB)</span>
+                <input type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="hidden" onchange="uploadCompanyLogo(event)" />
+              </label>
+              <span id="assigned-user-badge" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600"></span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Company Name *</label>
+              <input type="text" id="comp-name" placeholder="Company Name"
+                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-protrack-700" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">CR Number</label>
+              <input type="text" id="comp-cr" placeholder="CR Number"
+                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-protrack-700" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Baladiya Number</label>
+              <input type="text" id="comp-baladiya" placeholder="Baladiya Number"
+                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-protrack-700" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Computer Card Number</label>
+              <input type="text" id="comp-computer-card" placeholder="Computer Card Number"
+                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-protrack-700" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Tax Number</label>
+              <input type="text" id="comp-tax" placeholder="Tax Number"
+                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-protrack-700" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Other</label>
+              <input type="text" id="comp-other" placeholder="Other details"
+                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-protrack-700" />
+            </div>
+          </div>
+
+          <!-- Admin-only User Assignment Box inside Company Editor -->
+          <div id="admin-user-assign-box" class="hidden pt-3 border-t border-dashed border-slate-200 grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-protrack-700 mb-1">Assigned User Email (Login ID)</label>
+              <input type="email" id="comp-assigned-email" placeholder="companyuser@domain.com"
+                class="w-full px-3.5 py-2 bg-sky-50/40 border border-sky-200 rounded-xl text-xs focus:outline-none focus:border-protrack-700" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-protrack-700 mb-1">Assigned User Auth UID (Optional / Auto-linked on login)</label>
+              <input type="text" id="comp-owner-uid" placeholder="uuid-from-supabase-auth"
+                class="w-full px-3.5 py-2 bg-sky-50/40 border border-sky-200 rounded-xl text-xs font-mono focus:outline-none focus:border-protrack-700" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Employee Tab -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="text-sm font-bold uppercase tracking-wider text-navy-900">Employee Tab</h3>
+              <p class="text-xs text-slate-500">QID, Passport &amp; Agreement details • PDF/JPG max 300 KB per file</p>
+            </div>
+            <button type="button" onclick="addEmployee()"
+              class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+              <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+              <span>+ Add Employee</span>
+            </button>
+          </div>
+
+          <div id="employees-container" class="space-y-4"></div>
+        </div>
+
+        <!-- Save Bar -->
+        <div class="flex justify-end">
+          <button type="button" id="save-portal-btn" onclick="savePortalData()"
+            class="px-6 py-3 rounded-xl bg-protrack-700 hover:bg-protrack-800 text-white text-sm font-semibold shadow-md inline-flex items-center gap-2 transition">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>Save Company &amp; Employees</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-slate-200 bg-white py-3.5 text-center text-xs text-slate-500">
+      by ProTrack, Mob: +974 5598 1090
+    </footer>
+  </div>
+
+  <!-- PRINT / PDF VIEW MODAL -->
+  <div id="print-sheet-modal" class="fixed inset-0 bg-slate-950/75 z-50 hidden overflow-y-auto p-4 sm:p-8">
+    <div id="print-sheet-content" class="bg-white rounded-2xl max-w-4xl mx-auto p-6 sm:p-8 shadow-2xl space-y-6">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-4 no-print">
+        <h3 class="font-bold text-base text-slate-900">ProTrack Printable Company &amp; Employee Summary</h3>
+        <div class="flex gap-2">
+          <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-protrack-700 text-white text-xs font-semibold">Print / Save PDF</button>
+          <button onclick="closePrintSheet()" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Close</button>
+        </div>
+      </div>
+      <div id="print-sheet-body" class="space-y-6 text-xs"></div>
+    </div>
+  </div>
+
+  <script>
+    // Apne Supabase Project ki URL aur Anon Key yahan dalein:
+    const SUPABASE_URL = 'https://phpkjlpmorycwgwfpcjo.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBocGtqbHBtb3J5Y3dnd2ZwY2pvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ2ODU3OTEsImV4cCI6MjEwMDI2MTc5MX0.8TduMv7RogCxxv7OtW7iPaQRAmR4u2vbQX_uPWDYAnM';
+    const BUCKET_NAME = 'company-vault';
+    const MAX_FILE_BYTES = 300 * 1024; // Strict 300 KB limit
+
+    // Agar aapke paas ProTrack ka hosted logo image URL hai to yahan dalein (warna default 'PT' badge dikhega):
+    const PROTRACK_LOGO_URL = '';
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true }
+    });
+
+    let currentUser = null;
+    let isAdminUser = false;
+    let allPortals = [];
+    let activePortal = null;
+
+    function emptyPortal(email = '', uid = null) {
+      return {
+        id: null,
+        owner_user_id: uid,
+        assigned_email: email,
+        logo_url: '',
+        logo_name: '',
+        company_name: '',
+        cr_number: '',
+        baladiya_number: '',
+        computer_card_number: '',
+        tax_number: '',
+        other_info: '',
+        employees: []
+      };
+    }
+
+    function emptyEmployee() {
+      return {
+        name: '',
+        qid_number: '',
+        qid_expiry: '',
+        joining_date: '',
+        qid_file_url: '',
+        qid_file_name: '',
+        passport_number: '',
+        passport_expiry: '',
+        passport_file_url: '',
+        passport_file_name: '',
+        agreement_number: '',
+        agreement_file_url: '',
+        agreement_file_name: ''
+      };
+    }
+
+    function renderProTrackBrandLogos() {
+      const loginLogo = document.getElementById('login-protrack-logo');
+      const headerLogo = document.getElementById('header-protrack-logo');
+
+      if (PROTRACK_LOGO_URL) {
+        if (loginLogo) {
+          loginLogo.innerHTML = `<img src="${esc(PROTRACK_LOGO_URL)}" alt="ProTrack Logo" class="w-full h-full object-contain bg-white p-1" />`;
+          loginLogo.classList.remove('bg-gradient-to-br', 'from-protrack-600', 'to-protrack-800');
+          loginLogo.classList.add('bg-white');
+        }
+        if (headerLogo) {
+          headerLogo.innerHTML = `<img src="${esc(PROTRACK_LOGO_URL)}" alt="ProTrack Logo" class="w-full h-full object-contain bg-white p-1" />`;
+          headerLogo.classList.remove('bg-gradient-to-br', 'from-protrack-600', 'to-protrack-800');
+          headerLogo.classList.add('bg-white', 'border', 'border-slate-200');
+        }
+      }
+    }
+
+    function renderCompanyLogoPreview(url, name) {
+      const box = document.getElementById('company-logo-preview');
+      const btnText = document.getElementById('company-logo-btn-text');
+      if (!box) return;
+
+      if (url) {
+        box.innerHTML = `<img src="${esc(url)}" alt="${esc(name || 'Company Logo')}" class="w-full h-full object-contain bg-white p-1" />`;
+        if (btnText) btnText.textContent = 'Replace Company Logo (Max 300 KB)';
+      } else {
+        box.innerHTML = `<span>Logo</span>`;
+        if (btnText) btnText.textContent = 'Upload Company Logo (Max 300 KB)';
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      renderProTrackBrandLogos();
+      lucide.createIcons();
+      document.getElementById('login-form').addEventListener('submit', handleLogin);
+
+      const { data: { session } } = await db.auth.getSession();
+      if (session?.user) {
+        await initSession(session.user);
+      }
+    });
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      const errEl = document.getElementById('login-error');
+      const btn = document.getElementById('login-btn');
+
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+
+      try {
+        const { data, error } = await db.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        await initSession(data.user);
+      } catch (err) {
+        errEl.textContent = err.message || 'Login failed.';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sign In';
+      }
+    }
+
+    async function initSession(user) {
+      currentUser = user;
+
+      const { data: profile } = await db
+        .from('user_profiles')
+        .select('role')
+        .eq('id', user.id)
+        .maybeSingle();
+
+      isAdminUser = profile?.role === 'admin';
+
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+
+      const adminBtn = document.getElementById('btn-tab-admin');
+      const adminBox = document.getElementById('admin-user-assign-box');
+      if (isAdminUser) {
+        adminBtn.classList.remove('hidden');
+        adminBox.classList.remove('hidden');
+        adminBox.classList.add('grid');
+        document.getElementById('header-subtitle').textContent = `ProTrack Admin • ${user.email}`;
+      } else {
+        adminBtn.classList.add('hidden');
+        adminBox.classList.add('hidden');
+        adminBox.classList.remove('grid');
+        document.getElementById('header-subtitle').textContent = `Company User • ${user.email}`;
+      }
+
+      await loadPortals();
+      if (isAdminUser) {
+        switchWorkspaceTab('admin');
+      } else {
+        switchWorkspaceTab('company');
+      }
+    }
+
+    async function logout() {
+      await db.auth.signOut();
+      location.reload();
+    }
+
+    function switchWorkspaceTab(tab) {
+      const adminSec = document.getElementById('admin-section');
+      const compSec = document.getElementById('company-section');
+
+      if (tab === 'admin' && isAdminUser) {
+        adminSec.classList.remove('hidden');
+        compSec.classList.add('hidden');
+        document.getElementById('header-title').textContent = 'Admin Panel — All Companies';
+        renderAdminList();
+      } else {
+        adminSec.classList.add('hidden');
+        compSec.classList.remove('hidden');
+        document.getElementById('header-title').textContent = activePortal?.company_name || 'Company & Employee Portal';
+        bindPortalToForm(activePortal);
+      }
+      lucide.createIcons();
+    }
+
+    async function loadPortals() {
+      const { data, error } = await db
+        .from('company_portals')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        toast('Error loading data: ' + error.message, 'error');
+        return;
+      }
+
+      allPortals = data || [];
+
+      if (isAdminUser) {
+        activePortal = allPortals[0] ? structuredClone(allPortals[0]) : emptyPortal();
+      } else {
+        let mine = allPortals.find(p => p.owner_user_id === currentUser.id)
+          || allPortals.find(p => (p.assigned_email || '').toLowerCase() === currentUser.email.toLowerCase());
+
+        if (mine && !mine.owner_user_id) {
+          const { data: updated } = await db
+            .from('company_portals')
+            .update({ owner_user_id: currentUser.id })
+            .eq('id', mine.id)
+            .select()
+            .single();
+          if (updated) mine = updated;
+        }
+
+        if (!mine) {
+          const { data: created } = await db
+            .from('company_portals')
+            .insert([emptyPortal(currentUser.email, currentUser.id)])
+            .select()
+            .single();
+          mine = created || emptyPortal(currentUser.email, currentUser.id);
+        }
+
+        activePortal = structuredClone(mine);
+      }
+    }
+
+    function renderAdminList() {
+      const box = document.getElementById('admin-companies-list');
+      if (!allPortals.length) {
+        box.innerHTML = `<div class="col-span-full bg-white p-8 rounded-2xl border text-center text-xs text-slate-500">No company portals yet. Click "+ Assign New Company".</div>`;
+        return;
+      }
+
+      box.innerHTML = allPortals.map(p => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs flex flex-col justify-between gap-4">
+          <div class="flex items-start gap-3.5">
+            <div class="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-[10px] font-bold text-slate-400 overflow-hidden shrink-0">
+              ${p.logo_url ? `<img src="${esc(p.logo_url)}" alt="Logo" class="w-full h-full object-contain bg-white p-1" />` : 'Logo'}
+            </div>
+            <div class="space-y-1 min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="font-bold text-slate-900 text-sm truncate">${esc(p.company_name || 'Untitled Company')}</h4>
+                <span class="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold shrink-0">CR: ${esc(p.cr_number || '—')}</span>
+              </div>
+              <p class="text-xs text-protrack-700 font-medium truncate">Assigned User: ${esc(p.assigned_email || 'Not assigned')}</p>
+              <p class="text-xs text-slate-500">Employees: ${(p.employees || []).length} • Baladiya: ${esc(p.baladiya_number || '—')}</p>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+            <button onclick="adminSelectPortal('${p.id}')"
+              class="px-3.5 py-1.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold">
+              Open / Edit / Download
+            </button>
+            <button onclick="adminDeletePortal('${p.id}')"
+              class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold">
+              Delete
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function createNewCompanySlot() {
+      activePortal = emptyPortal('', null);
+      switchWorkspaceTab('company');
+      toast('Enter company details, logo & assign user email, then click Save.', 'info');
+    }
+
+    function adminSelectPortal(id) {
+      const found = allPortals.find(p => p.id === id);
+      if (!found) return;
+      activePortal = structuredClone(found);
+      switchWorkspaceTab('company');
+    }
+
+    async function adminDeletePortal(id) {
+      if (!confirm('Delete this company portal permanently?')) return;
+      const { error } = await db.from('company_portals').delete().eq('id', id);
+      if (error) return toast('Delete failed: ' + error.message, 'error');
+      await loadPortals();
+      renderAdminList();
+      toast('Company deleted.', 'success');
+    }
+
+    function bindPortalToForm(p) {
+      document.getElementById('comp-name').value = p.company_name || '';
+      document.getElementById('comp-cr').value = p.cr_number || '';
+      document.getElementById('comp-baladiya').value = p.baladiya_number || '';
+      document.getElementById('comp-computer-card').value = p.computer_card_number || '';
+      document.getElementById('comp-tax').value = p.tax_number || '';
+      document.getElementById('comp-other').value = p.other_info || '';
+      document.getElementById('comp-assigned-email').value = p.assigned_email || '';
+      document.getElementById('comp-owner-uid').value = p.owner_user_id || '';
+      document.getElementById('assigned-user-badge').textContent = `User: ${p.assigned_email || currentUser.email}`;
+      renderCompanyLogoPreview(p.logo_url || '', p.company_name || '');
+      renderEmployees();
+    }
+
+    async function uploadCompanyLogo(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const ext = file.name.split('.').pop().toLowerCase();
+      if (!['jpg', 'jpeg', 'png', 'webp'].includes(ext)) {
+        toast('Only JPG, JPEG, PNG, or WEBP logo files allowed.', 'error');
+        event.target.value = '';
+        return;
+      }
+
+      if (file.size > MAX_FILE_BYTES) {
+        toast(`Logo is ${(file.size / 1024).toFixed(1)} KB. Limit is strictly 300 KB!`, 'error');
+        event.target.value = '';
+        return;
+      }
+
+      toast('Uploading company logo...', 'info');
+      try {
+        const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+        const path = `${currentUser.id}/logo_${Date.now()}_${cleanName}`;
+        const { error } = await db.storage.from(BUCKET_NAME).upload(path, file, { upsert: true });
+        if (error) throw error;
+
+        const { data } = db.storage.from(BUCKET_NAME).getPublicUrl(path);
+        activePortal.logo_url = data.publicUrl;
+        activePortal.logo_name = file.name;
+
+        renderCompanyLogoPreview(data.publicUrl, activePortal.company_name);
+        toast('Company logo uploaded (≤ 300 KB). Click Save to store.', 'success');
+      } catch (err) {
+        toast('Logo upload failed: ' + err.message, 'error');
+      }
+    }
+
+    function addEmployee() {
+      if (!Array.isArray(activePortal.employees)) activePortal.employees = [];
+      activePortal.employees.push(emptyEmployee());
+      renderEmployees();
+      lucide.createIcons();
+    }
+
+    function removeEmployee(idx) {
+      activePortal.employees.splice(idx, 1);
+      renderEmployees();
+      lucide.createIcons();
+    }
+
+    function setEmpField(idx, field, val) {
+      if (activePortal.employees[idx]) {
+        activePortal.employees[idx][field] = val;
+      }
+    }
+
+    function renderEmployees() {
+      const box = document.getElementById('employees-container');
+      const list = activePortal.employees || [];
+
+      if (!list.length) {
+        box.innerHTML = `<div class="p-6 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">No employees added yet. Click "+ Add Employee".</div>`;
+        return;
+      }
+
+      box.innerHTML = list.map((emp, idx) => `
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-navy-900 bg-white px-3 py-1 rounded-lg border border-slate-200">Employee #${idx + 1}</span>
+            <button type="button" onclick="removeEmployee(${idx})" class="text-xs font-semibold text-red-600 hover:underline">Remove</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Employee Name</label>
+              <input type="text" value="${esc(emp.name)}" oninput="setEmpField(${idx}, 'name', this.value)" placeholder="Full Name"
+                class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">QID Number</label>
+              <input type="text" value="${esc(emp.qid_number)}" oninput="setEmpField(${idx}, 'qid_number', this.value)" placeholder="11-digit QID"
+                class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">QID Expiry Date</label>
+              <input type="date" min="1900-01-01" max="2199-12-31" value="${esc(emp.qid_expiry)}" oninput="setEmpField(${idx}, 'qid_expiry', this.value)"
+                class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Joining Date</label>
+              <input type="date" min="1900-01-01" max="2199-12-31" value="${esc(emp.joining_date)}" oninput="setEmpField(${idx}, 'joining_date', this.value)"
+                class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Passport Number</label>
+              <input type="text" value="${esc(emp.passport_number)}" oninput="setEmpField(${idx}, 'passport_number', this.value)" placeholder="Passport No."
+                class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Passport Expiry Date</label>
+              <input type="date" min="1900-01-01" max="2199-12-31" value="${esc(emp.passport_expiry)}" oninput="setEmpField(${idx}, 'passport_expiry', this.value)"
+                class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Agreement Number</label>
+              <input type="text" value="${esc(emp.agreement_number)}" oninput="setEmpField(${idx}, 'agreement_number', this.value)" placeholder="Agreement No."
+                class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            ${renderAttachControl(idx, 'qid', 'QID Attachment (Max 300 KB)', emp.qid_file_url, emp.qid_file_name)}
+            ${renderAttachControl(idx, 'passport', 'Passport Attachment (Max 300 KB)', emp.passport_file_url, emp.passport_file_name)}
+            ${renderAttachControl(idx, 'agreement', 'Agreement PDF (Max 300 KB)', emp.agreement_file_url, emp.agreement_file_name)}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderAttachControl(idx, kind, label, url, name) {
+      return `
+        <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
+          <p class="text-[11px] font-semibold text-slate-700">${label}</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-semibold">
+              <span>${url ? 'Replace' : 'Upload'}</span>
+              <input type="file" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg" class="hidden" onchange="upload300kb(event, ${idx}, '${kind}')" />
+            </label>
+            ${url ? `
+              <a href="${url}" target="_blank" class="text-[11px] font-semibold text-protrack-700 hover:underline">View</a>
+              <a href="${url}" download="${esc(name || kind)}" class="text-[11px] font-semibold text-emerald-700 hover:underline">Download</a>
+            ` : `<span class="text-[11px] text-slate-400 truncate">No file</span>`}
+          </div>
+        </div>
+      `;
+    }
+
+    async function upload300kb(event, empIdx, kind) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const ext = file.name.split('.').pop().toLowerCase();
+      if (!['pdf', 'jpg', 'jpeg'].includes(ext)) {
+        toast('Only PDF, JPG, JPEG files allowed.', 'error');
+        event.target.value = '';
+        return;
+      }
+
+      if (file.size > MAX_FILE_BYTES) {
+        toast(`File is ${(file.size / 1024).toFixed(1)} KB. Limit is strictly 300 KB!`, 'error');
+        event.target.value = '';
+        return;
+      }
+
+      toast('Uploading attachment...', 'info');
+      try {
+        const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+        const path = `${currentUser.id}/${Date.now()}_${kind}_${cleanName}`;
+        const { error } = await db.storage.from(BUCKET_NAME).upload(path, file, { upsert: true });
+        if (error) throw error;
+
+        const { data } = db.storage.from(BUCKET_NAME).getPublicUrl(path);
+        activePortal.employees[empIdx][`${kind}_file_url`] = data.publicUrl;
+        activePortal.employees[empIdx][`${kind}_file_name`] = file.name;
+
+        renderEmployees();
+        toast('Attachment uploaded (≤ 300 KB).', 'success');
+      } catch (err) {
+        toast('Upload failed: ' + err.message, 'error');
+      }
+    }
+
+    async function savePortalData() {
+      const name = document.getElementById('comp-name').value.trim();
+      if (!name) {
+        toast('Company Name is required.', 'error');
+        return;
+      }
+
+      const payload = {
+        company_name: name,
+        logo_url: activePortal.logo_url || '',
+        logo_name: activePortal.logo_name || '',
+        cr_number: document.getElementById('comp-cr').value.trim(),
+        baladiya_number: document.getElementById('comp-baladiya').value.trim(),
+        computer_card_number: document.getElementById('comp-computer-card').value.trim(),
+        tax_number: document.getElementById('comp-tax').value.trim(),
+        other_info: document.getElementById('comp-other').value.trim(),
+        employees: activePortal.employees || [],
+        updated_at: new Date().toISOString()
+      };
+
+      if (isAdminUser) {
+        payload.assigned_email = document.getElementById('comp-assigned-email').value.trim() || null;
+        const uidVal = document.getElementById('comp-owner-uid').value.trim();
+        if (uidVal) payload.owner_user_id = uidVal;
+      } else {
+        payload.owner_user_id = currentUser.id;
+        payload.assigned_email = activePortal.assigned_email || currentUser.email;
+      }
+
+      const btn = document.getElementById('save-portal-btn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      try {
+        let res;
+        if (activePortal.id) {
+          res = await db.from('company_portals').update(payload).eq('id', activePortal.id).select().single();
+        } else {
+          res = await db.from('company_portals').insert([payload]).select().single();
+        }
+        if (res.error) throw res.error;
+
+        activePortal = structuredClone(res.data);
+        document.getElementById('header-title').textContent = activePortal.company_name;
+        await loadPortals();
+        toast('Saved successfully!', 'success');
+      } catch (err) {
+        toast('Save error: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="save" class="w-4 h-4"></i><span>Save Company &amp; Employees</span>';
+        lucide.createIcons();
+      }
+    }
+
+    function openPrintSheet() {
+      const p = activePortal || emptyPortal();
+      const emps = p.employees || [];
+
+      document.getElementById('print-sheet-body').innerHTML = `
+        <div class="flex items-start justify-between gap-4 border-b pb-4">
+          <div class="flex items-center gap-3.5">
+            ${p.logo_url ? `<img src="${esc(p.logo_url)}" alt="Company Logo" class="w-14 h-14 object-contain border border-slate-200 rounded-xl p-1 bg-white" />` : ''}
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-protrack-700">ProTrack Report</span>
+              <h2 class="text-xl font-extrabold text-slate-900">${esc(p.company_name || 'Company Report')}</h2>
+              <p class="text-slate-500 mt-1">
+                CR: <strong>${esc(p.cr_number || '—')}</strong> •
+                Baladiya: <strong>${esc(p.baladiya_number || '—')}</strong> •
+                Computer Card: <strong>${esc(p.computer_card_number || '—')}</strong> •
+                Tax: <strong>${esc(p.tax_number || '—')}</strong>
+              </p>
+              ${p.other_info ? `<p class="text-slate-600 mt-1">Other: ${esc(p.other_info)}</p>` : ''}
+            </div>
+          </div>
+          <div class="text-right text-[11px] text-slate-500 font-semibold">
+            ProTrack
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 border-b">
+                <th class="p-2">Name</th>
+                <th class="p-2">QID &amp; Expiry</th>
+                <th class="p-2">Joining</th>
+                <th class="p-2">Passport &amp; Expiry</th>
+                <th class="p-2">Agreement No.</th>
+                <th class="p-2 no-print">Files</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y">
+              ${emps.map(e => `
+                <tr>
+                  <td class="p-2 font-semibold">${esc(e.name || '—')}</td>
+                  <td class="p-2">${esc(e.qid_number || '—')} (${esc(e.qid_expiry || '—')})</td>
+                  <td class="p-2">${esc(e.joining_date || '—')}</td>
+                  <td class="p-2">${esc(e.passport_number || '—')} (${esc(e.passport_expiry || '—')})</td>
+                  <td class="p-2">${esc(e.agreement_number || '—')}</td>
+                  <td class="p-2 no-print space-x-2">
+                    ${e.qid_file_url ? `<a href="${e.qid_file_url}" target="_blank" class="text-protrack-700 underline">QID</a>` : ''}
+                    ${e.passport_file_url ? `<a href="${e.passport_file_url}" target="_blank" class="text-protrack-700 underline">Passport</a>` : ''}
+                    ${e.agreement_file_url ? `<a href="${e.agreement_file_url}" target="_blank" class="text-protrack-700 underline">Agreement</a>` : ''}
+                  </td>
+                </tr>
+              `).join('') || '<tr><td colspan="6" class="p-4 text-center text-slate-400">No employees</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="text-center text-xs font-semibold text-slate-600 pt-4 border-t border-slate-200">
+          by ProTrack, Mob: +974 5598 1090
+        </div>
+      `;
+
+      document.getElementById('print-sheet-modal').classList.remove('hidden');
+    }
+
+    function closePrintSheet() {
+      document.getElementById('print-sheet-modal').classList.add('hidden');
+    }
+
+    function toast(msg, type = 'info') {
+      const box = document.getElementById('toast-box');
+      const colors = {
+        success: 'bg-emerald-900 text-white',
+        error: 'bg-red-900 text-white',
+        info: 'bg-navy-900 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `px-4 py-3 rounded-xl text-xs font-semibold shadow-lg ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    function esc(v) {
+      if (v === null || v === undefined) return '';
+      return String(v)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
