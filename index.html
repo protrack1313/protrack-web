@@ -172,7 +172,7 @@
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-900">Expiry Reminders &amp; Alerts</h3>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-900">Expiry Reminders &amp; Alerts (DD/MM/YYYY)</h3>
             </div>
             <span id="reminder-count-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800"></span>
           </div>
@@ -188,7 +188,7 @@
               </div>
               <div>
                 <h3 class="text-sm font-bold uppercase tracking-wider text-navy-900">Company Profile &amp; Registrations</h3>
-                <p class="text-xs text-slate-500">Company numbers, expiry dates &amp; PDF attachments (Max 300 KB)</p>
+                <p class="text-xs text-slate-500">Date format: DD/MM/YYYY (e.g. 10/12/2026) • PDF/JPG max 300 KB</p>
               </div>
             </div>
 
@@ -232,19 +232,14 @@
                 <span class="text-xs font-extrabold uppercase text-navy-900">CR No.</span>
                 <span id="badge-cr-expiry"></span>
               </div>
-              <div class="grid grid-cols-2 gap-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
                   <label class="block text-[11px] font-semibold text-slate-600 mb-1">CR Number</label>
                   <input type="text" id="comp-cr" placeholder="CR No."
                     oninput="if(activePortal) activePortal.cr_number = this.value"
                     class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-protrack-700" />
                 </div>
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">CR Expiry Date</label>
-                  <input type="date" id="comp-cr-expiry" min="1900-01-01" max="2199-12-31"
-                    onchange="updateCompanyDocDate('cr_expiry', this.value)"
-                    class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-protrack-700" />
-                </div>
+                <div id="comp-cr-expiry-field"></div>
               </div>
               <div id="comp-cr-file-box"></div>
             </div>
@@ -255,19 +250,14 @@
                 <span class="text-xs font-extrabold uppercase text-navy-900">Baladiya No.</span>
                 <span id="badge-baladiya-expiry"></span>
               </div>
-              <div class="grid grid-cols-2 gap-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
                   <label class="block text-[11px] font-semibold text-slate-600 mb-1">Baladiya Number</label>
                   <input type="text" id="comp-baladiya" placeholder="Baladiya No."
                     oninput="if(activePortal) activePortal.baladiya_number = this.value"
                     class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-protrack-700" />
                 </div>
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Baladiya Expiry Date</label>
-                  <input type="date" id="comp-baladiya-expiry" min="1900-01-01" max="2199-12-31"
-                    onchange="updateCompanyDocDate('baladiya_expiry', this.value)"
-                    class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-protrack-700" />
-                </div>
+                <div id="comp-baladiya-expiry-field"></div>
               </div>
               <div id="comp-baladiya-file-box"></div>
             </div>
@@ -278,19 +268,14 @@
                 <span class="text-xs font-extrabold uppercase text-navy-900">Computer Card No.</span>
                 <span id="badge-cc-expiry"></span>
               </div>
-              <div class="grid grid-cols-2 gap-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
                   <label class="block text-[11px] font-semibold text-slate-600 mb-1">Computer Card No.</label>
                   <input type="text" id="comp-computer-card" placeholder="Card No."
                     oninput="if(activePortal) activePortal.computer_card_number = this.value"
                     class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-protrack-700" />
                 </div>
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Card Expiry Date</label>
-                  <input type="date" id="comp-cc-expiry" min="1900-01-01" max="2199-12-31"
-                    onchange="updateCompanyDocDate('computer_card_expiry', this.value)"
-                    class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-protrack-700" />
-                </div>
+                <div id="comp-cc-expiry-field"></div>
               </div>
               <div id="comp-cc-file-box"></div>
             </div>
@@ -316,7 +301,7 @@
           <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
             <div>
               <h3 class="text-sm font-bold uppercase tracking-wider text-navy-900">Employee Records &amp; Documents</h3>
-              <p class="text-xs text-slate-500">Employee QID, Passport &amp; Agreement numbers + Expiry dates + PDF upload/view/download (Max 300 KB)</p>
+              <p class="text-xs text-slate-500">Dates in DD/MM/YYYY (10/12/2026) • QID, Passport &amp; Agreement PDFs max 300 KB</p>
             </div>
             <button type="button" onclick="addEmployee()"
               class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition shadow-xs">
@@ -379,6 +364,80 @@
       return JSON.parse(JSON.stringify(obj));
     }
 
+    // Convert 'YYYY-MM-DD' -> 'DD/MM/YYYY' (e.g. '2026-12-10' -> '10/12/2026')
+    function isoToDMY(isoStr) {
+      if (!isoStr || typeof isoStr !== 'string') return '';
+      const m = isoStr.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return isoStr;
+      return `${m[3]}/${m[2]}/${m[1]}`;
+    }
+
+    // Convert 'DD/MM/YYYY' -> 'YYYY-MM-DD' (e.g. '10/12/2026' -> '2026-12-10')
+    function dmyToISO(dmyStr) {
+      if (!dmyStr || typeof dmyStr !== 'string') return '';
+      const m = dmyStr.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (!m) return null;
+      const day = parseInt(m[1], 10);
+      const month = parseInt(m[2], 10);
+      const year = parseInt(m[3], 10);
+      if (month < 1 || month > 12 || day < 1 || day > 31 || year < 1900 || year > 2199) return null;
+      const dt = new Date(year, month - 1, day);
+      if (dt.getFullYear() !== year || dt.getMonth() !== month - 1 || dt.getDate() !== day) return null;
+      return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+
+    // Auto-insert slashes while typing DD/MM/YYYY
+    function autoSlashDMY(inputEl) {
+      let digits = inputEl.value.replace(/\D/g, '').slice(0, 8);
+      let out = '';
+      if (digits.length > 0) out += digits.slice(0, 2);
+      if (digits.length >= 3) out += '/' + digits.slice(2, 4);
+      if (digits.length >= 5) out += '/' + digits.slice(4, 8);
+      inputEl.value = out;
+    }
+
+    // Render a combined DD/MM/YYYY text input + native calendar picker button
+    function renderDMYDateControl(label, isoVal, onChangeExpr, small = false) {
+      const dmyVal = isoToDMY(isoVal);
+      const labelCls = small ? 'block text-[10px] font-semibold text-slate-500 mb-1' : 'block text-[11px] font-semibold text-slate-600 mb-1';
+      const inputCls = small
+        ? 'w-full px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs pr-7'
+        : 'w-full px-2.5 py-2 bg-white border border-slate-200 rounded-xl text-xs pr-7';
+      const uid = 'dmy_' + Math.random().toString(36).slice(2, 9);
+
+      return `
+        <div>
+          <label class="${labelCls}">${esc(label)}</label>
+          <div class="relative flex items-center">
+            <input type="text" inputmode="numeric" placeholder="DD/MM/YYYY" value="${esc(dmyVal)}"
+              oninput="autoSlashDMY(this); handleDMYTyped(this, ${onChangeExpr})"
+              class="${inputCls} focus:outline-none focus:border-protrack-700" />
+            <button type="button" title="Pick from calendar" onclick="document.getElementById('${uid}').showPicker ? document.getElementById('${uid}').showPicker() : document.getElementById('${uid}').click()"
+              class="absolute right-2 text-slate-400 hover:text-protrack-700 text-[11px] font-bold px-1">📅</button>
+            <input id="${uid}" type="date" min="1900-01-01" max="2199-12-31" value="${esc(isoVal || '')}"
+              onchange="(${onChangeExpr})(this.value)"
+              class="sr-only" tabindex="-1" />
+          </div>
+        </div>
+      `;
+    }
+
+    function handleDMYTyped(inputEl, setterFn) {
+      const raw = inputEl.value.trim();
+      if (raw === '') {
+        setterFn('');
+        return;
+      }
+      if (/^\d{2}\/\d{2}\/\d{4}$/.test(raw)) {
+        const iso = dmyToISO(raw);
+        if (iso) {
+          setterFn(iso);
+        } else {
+          toast('Invalid date. Use DD/MM/YYYY (e.g. 10/12/2026).', 'error');
+        }
+      }
+    }
+
     function emptyPortal(email = '', uid = null) {
       return {
         id: null,
@@ -424,7 +483,6 @@
       };
     }
 
-    // Expiry Status Helper: returns { state: 'none'|'valid'|'warning'|'expired', label, days, badgeHtml }
     function getExpiryStatus(dateStr) {
       if (!dateStr) {
         return {
@@ -523,12 +581,34 @@
           <div class="rounded-xl p-3 border ${a.st.state === 'expired' ? 'bg-red-50/70 border-red-200' : 'bg-amber-50/70 border-amber-200'} flex items-start justify-between gap-2">
             <div class="min-w-0">
               <p class="text-xs font-bold text-slate-900 truncate">${esc(a.title)}</p>
-              <p class="text-[11px] text-slate-600">No: ${esc(a.number || '—')} • Exp: ${esc(a.expiry)}</p>
+              <p class="text-[11px] text-slate-600">No: ${esc(a.number || '—')} • Exp: ${esc(isoToDMY(a.expiry))}</p>
             </div>
             <div class="shrink-0">${a.st.badgeHtml}</div>
           </div>
         `).join('');
       }
+    }
+
+    function renderCompanyExpiryFields() {
+      const p = activePortal || emptyPortal();
+      document.getElementById('comp-cr-expiry-field').innerHTML = renderDMYDateControl(
+        'CR Expiry (DD/MM/YYYY)',
+        p.cr_expiry,
+        "(v) => updateCompanyDocDate('cr_expiry', v)",
+        false
+      );
+      document.getElementById('comp-baladiya-expiry-field').innerHTML = renderDMYDateControl(
+        'Baladiya Expiry (DD/MM/YYYY)',
+        p.baladiya_expiry,
+        "(v) => updateCompanyDocDate('baladiya_expiry', v)",
+        false
+      );
+      document.getElementById('comp-cc-expiry-field').innerHTML = renderDMYDateControl(
+        'Card Expiry (DD/MM/YYYY)',
+        p.computer_card_expiry,
+        "(v) => updateCompanyDocDate('computer_card_expiry', v)",
+        false
+      );
     }
 
     function renderProTrackBrandLogos() {
@@ -769,9 +849,10 @@
       toast('Company deleted.', 'success');
     }
 
-    function updateCompanyDocDate(field, val) {
+    function updateCompanyDocDate(field, isoVal) {
       if (!activePortal) activePortal = emptyPortal();
-      activePortal[field] = val;
+      activePortal[field] = isoVal || '';
+      renderCompanyExpiryFields();
       refreshDashboardStatsAndReminders();
     }
 
@@ -840,11 +921,8 @@
       if (!p) p = emptyPortal();
       document.getElementById('comp-name').value = p.company_name || '';
       document.getElementById('comp-cr').value = p.cr_number || '';
-      document.getElementById('comp-cr-expiry').value = p.cr_expiry || '';
       document.getElementById('comp-baladiya').value = p.baladiya_number || '';
-      document.getElementById('comp-baladiya-expiry').value = p.baladiya_expiry || '';
       document.getElementById('comp-computer-card').value = p.computer_card_number || '';
-      document.getElementById('comp-cc-expiry').value = p.computer_card_expiry || '';
       document.getElementById('comp-tax').value = p.tax_number || '';
       document.getElementById('comp-other').value = p.other_info || '';
       document.getElementById('comp-assigned-email').value = p.assigned_email || '';
@@ -852,6 +930,7 @@
       document.getElementById('assigned-user-badge').textContent = `User: ${p.assigned_email || (currentUser && currentUser.email) || ''}`;
 
       renderCompanyLogoPreview(p.logo_url || '', p.company_name || '');
+      renderCompanyExpiryFields();
       renderCompanyDocBoxes();
       renderEmployees();
       refreshDashboardStatsAndReminders();
@@ -913,9 +992,11 @@
     function setEmpField(idx, field, val) {
       if (activePortal && activePortal.employees[idx]) {
         activePortal.employees[idx][field] = val;
-        if (field.endsWith('_expiry') || field === 'name') {
+        if (field.endsWith('_expiry')) {
           refreshDashboardStatsAndReminders();
-          if (field.endsWith('_expiry')) renderEmployees();
+          renderEmployees();
+        } else if (field === 'name') {
+          refreshDashboardStatsAndReminders();
         }
       }
     }
@@ -951,11 +1032,12 @@
               <input type="text" value="${esc(emp.name)}" oninput="setEmpField(${idx}, 'name', this.value)" placeholder="Full Name"
                 class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-protrack-700" />
             </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Joining Date</label>
-              <input type="date" min="1900-01-01" max="2199-12-31" value="${esc(emp.joining_date)}" onchange="setEmpField(${idx}, 'joining_date', this.value)"
-                class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-protrack-700" />
-            </div>
+            ${renderDMYDateControl(
+              'Joining Date (DD/MM/YYYY)',
+              emp.joining_date,
+              `(v) => setEmpField(${idx}, 'joining_date', v)`,
+              false
+            )}
           </div>
 
           <!-- 3 Document Cards: QID, Passport, Agreement -->
@@ -966,17 +1048,13 @@
                 <span class="text-[11px] font-extrabold uppercase text-navy-900">Employee QID</span>
                 ${qidSt.badgeHtml}
               </div>
-              <div class="grid grid-cols-2 gap-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
                   <label class="block text-[10px] font-semibold text-slate-500 mb-1">QID No.</label>
                   <input type="text" value="${esc(emp.qid_number)}" oninput="setEmpField(${idx}, 'qid_number', this.value)" placeholder="11-digit QID"
                     class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs" />
                 </div>
-                <div>
-                  <label class="block text-[10px] font-semibold text-slate-500 mb-1">QID Expiry</label>
-                  <input type="date" min="1900-01-01" max="2199-12-31" value="${esc(emp.qid_expiry)}" onchange="setEmpField(${idx}, 'qid_expiry', this.value)"
-                    class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs" />
-                </div>
+                ${renderDMYDateControl('QID Expiry', emp.qid_expiry, `(v) => setEmpField(${idx}, 'qid_expiry', v)`, true)}
               </div>
               ${renderAttachControl(idx, 'qid', 'QID PDF (Max 300 KB)', emp.qid_file_url, emp.qid_file_name)}
             </div>
@@ -987,17 +1065,13 @@
                 <span class="text-[11px] font-extrabold uppercase text-navy-900">Passport</span>
                 ${passSt.badgeHtml}
               </div>
-              <div class="grid grid-cols-2 gap-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
                   <label class="block text-[10px] font-semibold text-slate-500 mb-1">Passport No.</label>
                   <input type="text" value="${esc(emp.passport_number)}" oninput="setEmpField(${idx}, 'passport_number', this.value)" placeholder="Passport No."
                     class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs" />
                 </div>
-                <div>
-                  <label class="block text-[10px] font-semibold text-slate-500 mb-1">Passport Expiry</label>
-                  <input type="date" min="1900-01-01" max="2199-12-31" value="${esc(emp.passport_expiry)}" onchange="setEmpField(${idx}, 'passport_expiry', this.value)"
-                    class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs" />
-                </div>
+                ${renderDMYDateControl('Passport Expiry', emp.passport_expiry, `(v) => setEmpField(${idx}, 'passport_expiry', v)`, true)}
               </div>
               ${renderAttachControl(idx, 'passport', 'Passport PDF (Max 300 KB)', emp.passport_file_url, emp.passport_file_name)}
             </div>
@@ -1008,17 +1082,13 @@
                 <span class="text-[11px] font-extrabold uppercase text-navy-900">Agreement</span>
                 ${agrSt.badgeHtml}
               </div>
-              <div class="grid grid-cols-2 gap-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
                   <label class="block text-[10px] font-semibold text-slate-500 mb-1">Agreement No.</label>
                   <input type="text" value="${esc(emp.agreement_number)}" oninput="setEmpField(${idx}, 'agreement_number', this.value)" placeholder="Agreement No."
                     class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs" />
                 </div>
-                <div>
-                  <label class="block text-[10px] font-semibold text-slate-500 mb-1">Agreement Expiry</label>
-                  <input type="date" min="1900-01-01" max="2199-12-31" value="${esc(emp.agreement_expiry)}" onchange="setEmpField(${idx}, 'agreement_expiry', this.value)"
-                    class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs" />
-                </div>
+                ${renderDMYDateControl('Agreement Expiry', emp.agreement_expiry, `(v) => setEmpField(${idx}, 'agreement_expiry', v)`, true)}
               </div>
               ${renderAttachControl(idx, 'agreement', 'Agreement PDF (Max 300 KB)', emp.agreement_file_url, emp.agreement_file_name)}
             </div>
@@ -1094,15 +1164,15 @@
         logo_url: activePortal.logo_url || '',
         logo_name: activePortal.logo_name || '',
         cr_number: document.getElementById('comp-cr').value.trim(),
-        cr_expiry: document.getElementById('comp-cr-expiry').value || '',
+        cr_expiry: activePortal.cr_expiry || '',
         cr_file_url: activePortal.cr_file_url || '',
         cr_file_name: activePortal.cr_file_name || '',
         baladiya_number: document.getElementById('comp-baladiya').value.trim(),
-        baladiya_expiry: document.getElementById('comp-baladiya-expiry').value || '',
+        baladiya_expiry: activePortal.baladiya_expiry || '',
         baladiya_file_url: activePortal.baladiya_file_url || '',
         baladiya_file_name: activePortal.baladiya_file_name || '',
         computer_card_number: document.getElementById('comp-computer-card').value.trim(),
-        computer_card_expiry: document.getElementById('comp-cc-expiry').value || '',
+        computer_card_expiry: activePortal.computer_card_expiry || '',
         computer_card_file_url: activePortal.computer_card_file_url || '',
         computer_card_file_name: activePortal.computer_card_file_name || '',
         tax_number: document.getElementById('comp-tax').value.trim(),
@@ -1158,9 +1228,9 @@
               <span class="text-[10px] font-bold uppercase tracking-wider text-protrack-700">ProTrack Report</span>
               <h2 class="text-xl font-extrabold text-slate-900">${esc(p.company_name || 'Company Report')}</h2>
               <p class="text-slate-600 mt-1">
-                CR: <strong>${esc(p.cr_number || '—')}</strong> (Exp: ${esc(p.cr_expiry || '—')}) •
-                Baladiya: <strong>${esc(p.baladiya_number || '—')}</strong> (Exp: ${esc(p.baladiya_expiry || '—')}) •
-                Computer Card: <strong>${esc(p.computer_card_number || '—')}</strong> (Exp: ${esc(p.computer_card_expiry || '—')})
+                CR: <strong>${esc(p.cr_number || '—')}</strong> (Exp: ${esc(isoToDMY(p.cr_expiry) || '—')}) •
+                Baladiya: <strong>${esc(p.baladiya_number || '—')}</strong> (Exp: ${esc(isoToDMY(p.baladiya_expiry) || '—')}) •
+                Computer Card: <strong>${esc(p.computer_card_number || '—')}</strong> (Exp: ${esc(isoToDMY(p.computer_card_expiry) || '—')})
               </p>
               <p class="text-slate-500 mt-0.5">
                 Tax: <strong>${esc(p.tax_number || '—')}</strong> ${p.other_info ? `• Other: ${esc(p.other_info)}` : ''}
@@ -1186,10 +1256,10 @@
               ${emps.map(e => `
                 <tr>
                   <td class="p-2 font-semibold">${esc(e.name || '—')}</td>
-                  <td class="p-2">${esc(e.joining_date || '—')}</td>
-                  <td class="p-2">${esc(e.qid_number || '—')} <span class="text-slate-500">(${esc(e.qid_expiry || '—')})</span></td>
-                  <td class="p-2">${esc(e.passport_number || '—')} <span class="text-slate-500">(${esc(e.passport_expiry || '—')})</span></td>
-                  <td class="p-2">${esc(e.agreement_number || '—')} <span class="text-slate-500">(${esc(e.agreement_expiry || '—')})</span></td>
+                  <td class="p-2">${esc(isoToDMY(e.joining_date) || '—')}</td>
+                  <td class="p-2">${esc(e.qid_number || '—')} <span class="text-slate-500">(${esc(isoToDMY(e.qid_expiry) || '—')})</span></td>
+                  <td class="p-2">${esc(e.passport_number || '—')} <span class="text-slate-500">(${esc(isoToDMY(e.passport_expiry) || '—')})</span></td>
+                  <td class="p-2">${esc(e.agreement_number || '—')} <span class="text-slate-500">(${esc(isoToDMY(e.agreement_expiry) || '—')})</span></td>
                   <td class="p-2 no-print space-x-2">
                     ${e.qid_file_url ? `<a href="${e.qid_file_url}" target="_blank" class="text-protrack-700 underline">QID</a>` : ''}
                     ${e.passport_file_url ? `<a href="${e.passport_file_url}" target="_blank" class="text-protrack-700 underline">Passport</a>` : ''}
