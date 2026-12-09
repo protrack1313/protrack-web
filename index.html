@@ -59,8 +59,105 @@
       animation: subtleFloat 3.6s ease-in-out infinite;
     }
 
+    /* ===================== PRO DASHBOARD STYLES ===================== */
+    body.app-bg {
+      background:
+        radial-gradient(900px 420px at 85% -5%, rgba(14,165,233,0.10), transparent 60%),
+        radial-gradient(700px 380px at -5% 30%, rgba(99,102,241,0.07), transparent 60%),
+        #f1f5f9;
+    }
+    .num { font-variant-numeric: tabular-nums; }
+
+    .hero-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 55%, #0369a1 100%);
+      box-shadow: 0 24px 48px -24px rgba(3, 105, 161, 0.55);
+    }
+    .hero-banner::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px);
+      background-size: 34px 34px;
+      mask-image: radial-gradient(ellipse at 80% 20%, #000 0%, transparent 70%);
+      -webkit-mask-image: radial-gradient(ellipse at 80% 20%, #000 0%, transparent 70%);
+    }
+    .hero-orb { position: absolute; border-radius: 9999px; filter: blur(46px); opacity: .55; pointer-events: none; }
+    .hero-orb-1 { width: 260px; height: 260px; background: #0ea5e9; top: -90px; right: -50px; animation: orbFloat 9s ease-in-out infinite; }
+    .hero-orb-2 { width: 200px; height: 200px; background: #6366f1; bottom: -90px; left: 30%; animation: orbFloat 12s ease-in-out infinite reverse; }
+    @keyframes orbFloat {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-22px, 16px) scale(1.12); }
+    }
+    .hero-chip {
+      display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 9999px;
+      background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.14);
+      font-size: 11px; font-weight: 700; color: #e0f2fe; backdrop-filter: blur(6px);
+    }
+    .hero-chip i { width: 7px; height: 7px; border-radius: 9999px; display: inline-block; }
+    #hero-ring-arc { transition: stroke-dashoffset 1.6s cubic-bezier(.22,1,.36,1) .2s; }
+
+    .kpi-card { position: relative; overflow: hidden; }
+    .kpi-card::before {
+      content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--accent);
+    }
+    .kpi-card::after {
+      content: ""; position: absolute; width: 120px; height: 120px; right: -40px; bottom: -50px;
+      border-radius: 9999px; background: var(--accent); opacity: .07; transition: transform .35s ease, opacity .35s ease;
+    }
+    .kpi-card:hover::after { transform: scale(1.5); opacity: .12; }
+    .kpi-ico { background: var(--accent); box-shadow: 0 10px 18px -8px var(--glow); color: #fff; }
+    .kpi-bar { height: 6px; border-radius: 9999px; background: #e2e8f0; overflow: hidden; margin-top: 14px; }
+    .kpi-bar > span { display: block; height: 100%; width: 0; border-radius: 9999px; background: var(--accent); transition: width 1.2s cubic-bezier(.16,1,.3,1) .25s; }
+
+    .card-pro {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 1.25rem; padding: 1.25rem;
+      box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 8px 24px -16px rgba(15,23,42,.12);
+      transition: box-shadow .25s ease, transform .25s ease;
+    }
+    .card-pro:hover { box-shadow: 0 1px 2px rgba(15,23,42,.05), 0 18px 34px -18px rgba(15,23,42,.22); }
+
+    .donut-seg { transition: stroke-dasharray 1.1s cubic-bezier(.22,1,.36,1); }
+    .legend-row { transition: background .2s ease, transform .2s ease; }
+    .legend-row:hover { background: #f8fafc; transform: translateX(3px); }
+
+    .cat-seg { height: 100%; width: 0; transition: width 1.1s cubic-bezier(.16,1,.3,1); }
+    .cat-track { height: 12px; border-radius: 9999px; background: #eef2f7; overflow: hidden; display: flex; gap: 2px; }
+
+    .tl-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: drawLine 1.7s .2s cubic-bezier(.4,0,.2,1) forwards; }
+    .tl-area { opacity: 0; animation: softIn 1s .9s ease forwards; }
+    .tl-dot { opacity: 0; transform-box: fill-box; transform-origin: center; animation: dotPop .55s cubic-bezier(.34,1.56,.64,1) forwards; cursor: pointer; }
+    @keyframes drawLine { to { stroke-dashoffset: 0; } }
+    @keyframes softIn { to { opacity: 1; } }
+    @keyframes dotPop { from { opacity: 0; transform: scale(.2); } to { opacity: 1; transform: scale(1); } }
+
+    .nav-active {
+      background: linear-gradient(90deg, #0369a1, #0ea5e9);
+      box-shadow: 0 10px 22px -10px rgba(14,165,233,.75);
+    }
+    .app-footer-mark {
+      color: #9ca3af; opacity: .75; font-size: 11px; font-weight: 600; letter-spacing: .16em;
+      text-align: center; padding: 14px 0 16px; margin-top: auto; user-select: none;
+    }
+
+    /* Watermark: on screen it sits at the end of the report, in print it is pinned to the bottom of EVERY page */
+    .print-watermark {
+      text-align: center; font-size: 11px; letter-spacing: .16em; font-weight: 600;
+      color: #9ca3af; opacity: .7; padding: 14px 0 16px; user-select: none;
+    }
+    .print-spacer { height: 0; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-orb, .tl-line, .tl-area, .tl-dot, .brand-pulse { animation: none !important; }
+      .tl-line { stroke-dashoffset: 0; } .tl-area, .tl-dot { opacity: 1; }
+    }
+
     @media print {
-      body { background: #ffffff !important; }
+      @page { size: A4; margin: 0; }
+      html, body {
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      }
+      body { display: block !important; min-height: 0 !important; }
       body > *:not(#print-sheet-modal) { display: none !important; }
       #print-sheet-modal {
         position: static !important;
@@ -74,12 +171,27 @@
         border: none !important;
         max-width: 100% !important;
         border-radius: 0 !important;
+        overflow: visible !important;
+        animation: none !important;
+        transform: none !important;
       }
       .no-print { display: none !important; }
+      tr { break-inside: avoid; page-break-inside: avoid; }
+
+      /* page margins are created by repeating table header/footer spacers */
+      .print-head-space { height: 12mm; }
+      .print-foot-space { height: 22mm; }
+
+      /* fixed = repeated on every printed page, always at the very bottom */
+      .print-watermark {
+        position: fixed; left: 0; right: 0; bottom: 7mm; padding: 0;
+        color: #9ca3af; opacity: .6; font-size: 10px;
+        background: transparent;
+      }
     }
   </style>
 </head>
-<body class="bg-slate-100/80 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+<body class="app-bg text-slate-800 font-sans antialiased min-h-screen flex flex-col">
 
   <!-- TOAST -->
   <div id="toast-box" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
@@ -156,7 +268,7 @@
           <p class="px-3 text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2">Main Menu</p>
 
           <button type="button" id="nav-dashboard" onclick="setSidebarView('dashboard')"
-            class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition bg-protrack-700 text-white shadow-xs">
+            class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition nav-active text-white">
             <span class="flex items-center gap-2.5">
               <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
               <span>Dashboard &amp; Alerts</span>
@@ -246,7 +358,7 @@
     <!-- MAIN WORKSPACE AREA -->
     <div class="flex-1 flex flex-col min-w-0">
       <!-- TOP EXECUTIVE HEADER -->
-      <header class="bg-white border-b border-slate-200 px-5 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4 sticky top-0 lg:static z-20">
+      <header class="bg-white/85 backdrop-blur border-b border-slate-200 px-5 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4 sticky top-0 lg:static z-20">
         <div>
           <div class="flex items-center gap-2">
             <h2 id="exec-page-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Executive Dashboard</h2>
@@ -278,53 +390,152 @@
 
         <!-- VIEW 1: EXECUTIVE DASHBOARD & ALERTS -->
         <section id="view-dashboard" class="space-y-6">
+          <!-- HERO BANNER -->
+          <div class="hero-banner anim-up relative overflow-hidden rounded-3xl p-6 sm:p-8 text-white">
+            <div class="hero-orb hero-orb-1"></div>
+            <div class="hero-orb hero-orb-2"></div>
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div class="min-w-0">
+                <p id="hero-date" class="text-[11px] font-bold uppercase tracking-[0.2em] text-sky-300"></p>
+                <h2 id="hero-greeting" class="text-2xl sm:text-3xl font-extrabold mt-1.5 tracking-tight">Welcome back</h2>
+                <p id="hero-sub" class="text-sm text-slate-300 mt-1.5 max-w-xl"></p>
+                <div id="hero-chips" class="flex flex-wrap gap-2 mt-4"></div>
+              </div>
+              <div class="flex items-center gap-4 shrink-0">
+                <div class="relative w-36 h-36">
+                  <svg viewBox="0 0 140 140" class="w-full h-full" style="transform: rotate(-90deg)">
+                    <defs>
+                      <linearGradient id="heroGrad" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#34d399"/>
+                        <stop offset="100%" stop-color="#38bdf8"/>
+                      </linearGradient>
+                    </defs>
+                    <circle cx="70" cy="70" r="54" fill="none" stroke="rgba(255,255,255,0.13)" stroke-width="11"/>
+                    <circle id="hero-ring-arc" cx="70" cy="70" r="54" fill="none" stroke="url(#heroGrad)" stroke-width="11"
+                      stroke-linecap="round" stroke-dasharray="339.292" stroke-dashoffset="339.292"/>
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center">
+                    <span id="hero-score" class="num text-3xl font-extrabold leading-none">0%</span>
+                    <span class="text-[9px] font-bold uppercase tracking-widest text-sky-200 mt-1">Healthy Docs</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <!-- 4 ANIMATED KPI CARDS -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div onclick="setSidebarView('companies')" class="cursor-pointer kpi-card anim-up anim-d1 bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs flex items-start justify-between">
-              <div>
-                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Companies</p>
-                <p id="kpi-total-companies" class="text-3xl font-extrabold text-slate-900 mt-1.5">0</p>
-                <p class="text-[11px] text-slate-500 mt-1">Active profiles in vault</p>
+            <div onclick="setSidebarView('companies')" style="--accent:linear-gradient(90deg,#0f172a,#475569);--glow:rgba(15,23,42,.45)"
+              class="cursor-pointer kpi-card anim-up anim-d1 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Companies</p>
+                  <p id="kpi-total-companies" class="num text-3xl font-extrabold text-slate-900 mt-1.5">0</p>
+                </div>
+                <div class="kpi-ico w-11 h-11 rounded-2xl flex items-center justify-center"><i data-lucide="building-2" class="w-5 h-5"></i></div>
               </div>
-              <div class="w-11 h-11 rounded-2xl bg-slate-100 text-navy-900 flex items-center justify-center">
-                <i data-lucide="building-2" class="w-5 h-5"></i>
+              <p id="kpi-sub-companies" class="text-[11px] text-slate-500 mt-1">Active profiles in vault</p>
+              <div class="kpi-bar"><span id="kpi-bar-companies"></span></div>
+            </div>
+
+            <div onclick="setSidebarView('expiring')" style="--accent:linear-gradient(90deg,#f59e0b,#fb923c);--glow:rgba(245,158,11,.55)"
+              class="cursor-pointer kpi-card anim-up anim-d2 bg-white rounded-2xl border border-amber-200/80 p-5 shadow-sm">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Expiring ≤ 30 Days</p>
+                  <p id="kpi-expiring-30" class="num text-3xl font-extrabold text-amber-600 mt-1.5">0</p>
+                </div>
+                <div class="kpi-ico w-11 h-11 rounded-2xl flex items-center justify-center relative">
+                  <span id="pulse-expiring" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-amber-500 animate-ping"></span>
+                  <i data-lucide="clock" class="w-5 h-5"></i>
+                </div>
+              </div>
+              <p id="kpi-sub-expiring" class="text-[11px] text-amber-700 mt-1">Renewal alerts due soon</p>
+              <div class="kpi-bar"><span id="kpi-bar-expiring"></span></div>
+            </div>
+
+            <div onclick="setSidebarView('expired')" style="--accent:linear-gradient(90deg,#ef4444,#f43f5e);--glow:rgba(239,68,68,.55)"
+              class="cursor-pointer kpi-card anim-up anim-d3 bg-white rounded-2xl border border-red-200/80 p-5 shadow-sm">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-red-700">Expired Documents</p>
+                  <p id="kpi-expired-docs" class="num text-3xl font-extrabold text-red-600 mt-1.5">0</p>
+                </div>
+                <div class="kpi-ico w-11 h-11 rounded-2xl flex items-center justify-center relative">
+                  <span id="pulse-expired" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-red-500 animate-ping"></span>
+                  <i data-lucide="alert-octagon" class="w-5 h-5"></i>
+                </div>
+              </div>
+              <p id="kpi-sub-expired" class="text-[11px] text-red-600 mt-1">Immediate renewal needed</p>
+              <div class="kpi-bar"><span id="kpi-bar-expired"></span></div>
+            </div>
+
+            <div onclick="setSidebarView('employees')" style="--accent:linear-gradient(90deg,#0284c7,#38bdf8);--glow:rgba(2,132,199,.55)"
+              class="cursor-pointer kpi-card anim-up anim-d4 bg-white rounded-2xl border border-sky-200/80 p-5 shadow-sm">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-protrack-700">Total Employees</p>
+                  <p id="kpi-total-employees" class="num text-3xl font-extrabold text-protrack-800 mt-1.5">0</p>
+                </div>
+                <div class="kpi-ico w-11 h-11 rounded-2xl flex items-center justify-center"><i data-lucide="users" class="w-5 h-5"></i></div>
+              </div>
+              <p id="kpi-sub-employees" class="text-[11px] text-slate-500 mt-1">Click to search staff →</p>
+              <div class="kpi-bar"><span id="kpi-bar-employees"></span></div>
+            </div>
+          </div>
+
+          <!-- CHARTS ROW 1 : DONUT + CATEGORY BARS -->
+          <div class="grid grid-cols-1 lg:grid-cols-5 gap-5">
+            <div class="card-pro lg:col-span-2 anim-up anim-d2">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="text-sm font-extrabold text-slate-900">Document Health</h3>
+                  <p class="text-[11px] text-slate-500">All tracked documents by status</p>
+                </div>
+                <span class="w-8 h-8 rounded-lg bg-sky-100 text-protrack-700 flex items-center justify-center"><i data-lucide="pie-chart" class="w-4 h-4"></i></span>
+              </div>
+              <div class="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center gap-6">
+                <div class="relative w-44 h-44 shrink-0">
+                  <svg viewBox="0 0 180 180" class="w-full h-full" style="transform: rotate(-90deg)">
+                    <circle cx="90" cy="90" r="70" fill="none" stroke="#eef2f7" stroke-width="18"/>
+                    <g id="donut-segs"></g>
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center">
+                    <span id="donut-total" class="num text-3xl font-extrabold text-slate-900">0</span>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Documents</span>
+                  </div>
+                </div>
+                <div id="donut-legend" class="flex-1 w-full space-y-1"></div>
               </div>
             </div>
 
-            <div onclick="setSidebarView('expiring')" class="cursor-pointer kpi-card anim-up anim-d2 bg-white rounded-2xl border border-amber-200 p-5 shadow-2xs flex items-start justify-between">
-              <div>
-                <p class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Expiring ≤ 30 Days</p>
-                <p id="kpi-expiring-30" class="text-3xl font-extrabold text-amber-600 mt-1.5">0</p>
-                <p class="text-[11px] text-amber-700 mt-1">Renewal alerts due soon</p>
+            <div class="card-pro lg:col-span-3 anim-up anim-d3">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="text-sm font-extrabold text-slate-900">Status by Document Type</h3>
+                  <p class="text-[11px] text-slate-500">Company papers &amp; employee records</p>
+                </div>
+                <div class="hidden sm:flex items-center gap-3 text-[10px] font-bold text-slate-500">
+                  <span class="inline-flex items-center gap-1.5"><i class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></i>Valid</span>
+                  <span class="inline-flex items-center gap-1.5"><i class="w-2 h-2 rounded-full bg-amber-500 inline-block"></i>Expiring</span>
+                  <span class="inline-flex items-center gap-1.5"><i class="w-2 h-2 rounded-full bg-red-500 inline-block"></i>Expired</span>
+                  <span class="inline-flex items-center gap-1.5"><i class="w-2 h-2 rounded-full bg-slate-300 inline-block"></i>No date</span>
+                </div>
               </div>
-              <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center relative">
-                <span id="pulse-expiring" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-amber-500 animate-ping"></span>
-                <i data-lucide="clock" class="w-5 h-5"></i>
-              </div>
+              <div id="cat-bars" class="space-y-3.5"></div>
             </div>
+          </div>
 
-            <div onclick="setSidebarView('expired')" class="cursor-pointer kpi-card anim-up anim-d3 bg-white rounded-2xl border border-red-200 p-5 shadow-2xs flex items-start justify-between">
+          <!-- CHARTS ROW 2 : EXPIRY TIMELINE -->
+          <div class="card-pro anim-up anim-d4">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
               <div>
-                <p class="text-[11px] font-bold uppercase tracking-wider text-red-700">Expired Documents</p>
-                <p id="kpi-expired-docs" class="text-3xl font-extrabold text-red-600 mt-1.5">0</p>
-                <p class="text-[11px] text-red-600 mt-1">Immediate renewal needed</p>
+                <h3 class="text-sm font-extrabold text-slate-900">Upcoming Expiries — Next 6 Months</h3>
+                <p id="timeline-summary" class="text-[11px] text-slate-500">Documents due for renewal each month</p>
               </div>
-              <div class="w-11 h-11 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center relative">
-                <span id="pulse-expired" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-red-500 animate-ping"></span>
-                <i data-lucide="alert-octagon" class="w-5 h-5"></i>
-              </div>
+              <span class="w-8 h-8 rounded-lg bg-sky-100 text-protrack-700 flex items-center justify-center"><i data-lucide="line-chart" class="w-4 h-4"></i></span>
             </div>
-
-            <div onclick="setSidebarView('employees')" class="cursor-pointer kpi-card anim-up anim-d4 bg-white rounded-2xl border border-sky-200 p-5 shadow-2xs flex items-start justify-between">
-              <div>
-                <p class="text-[11px] font-bold uppercase tracking-wider text-protrack-700">Total Employees</p>
-                <p id="kpi-total-employees" class="text-3xl font-extrabold text-protrack-800 mt-1.5">0</p>
-                <p class="text-[11px] text-slate-500 mt-1">Click to search staff →</p>
-              </div>
-              <div class="w-11 h-11 rounded-2xl bg-sky-100 text-protrack-700 flex items-center justify-center">
-                <i data-lucide="users" class="w-5 h-5"></i>
-              </div>
-            </div>
+            <div id="timeline-chart" class="w-full"></div>
           </div>
 
           <!-- 2 ALERT PANELS: EXPIRING SOON & EXPIRED -->
@@ -650,8 +861,8 @@
 
       </main>
 
-      <footer class="border-t border-slate-200 bg-white py-3.5 text-center text-xs text-slate-500">
-        by ProTrack, Mob: +974 5598 1090
+      <footer class="app-footer-mark no-print">
+        by ProTrack &bull; Mob: +974 5598 1090
       </footer>
     </div>
   </div>
@@ -732,7 +943,10 @@
         </div>
       </div>
 
-      <div id="print-sheet-body" class="p-6 sm:p-8 space-y-6 text-xs"></div>
+      <div id="print-sheet-body" class="p-6 sm:p-8 text-xs"></div>
+
+      <!-- WATERMARK (grey, light) : bottom of every PDF page -->
+      <div class="print-watermark">by ProTrack &bull; Mob: +974 5598 1090</div>
     </div>
   </div>
 
@@ -989,19 +1203,306 @@
         el.textContent = targetVal;
         return;
       }
-      const duration = 380;
+      const duration = 900;
       const startTime = performance.now();
       function step(now) {
         const progress = Math.min((now - startTime) / duration, 1);
-        el.textContent = Math.round(start + (targetVal - start) * progress);
+        el.textContent = Math.round(start + (targetVal - start) * (1 - Math.pow(1 - progress, 3)));
         if (progress < 1) requestAnimationFrame(step);
       }
       requestAnimationFrame(step);
     }
 
+    /* ===================== DASHBOARD ANALYTICS & CHARTS ===================== */
+    const DOC_CATEGORIES = [
+      { key: 'cr',   label: 'Commercial Reg. (CR)' },
+      { key: 'bal',  label: 'Baladiya License' },
+      { key: 'cc',   label: 'Computer Card' },
+      { key: 'qid',  label: 'Employee QID' },
+      { key: 'pass', label: 'Employee Passport' },
+      { key: 'agr',  label: 'Employee Agreement' }
+    ];
+    const STATE_META = {
+      valid:   { label: 'Valid (>30 days)', color: '#10b981' },
+      warning: { label: 'Expiring ≤ 30 days', color: '#f59e0b' },
+      expired: { label: 'Expired', color: '#ef4444' },
+      none:    { label: 'No date set', color: '#cbd5e1' }
+    };
+
+    function collectDocStats(portals) {
+      const byCat = {};
+      DOC_CATEGORIES.forEach(c => { byCat[c.key] = { valid: 0, warning: 0, expired: 0, none: 0 }; });
+      const totals = { valid: 0, warning: 0, expired: 0, none: 0 };
+
+      const now = new Date();
+      const monthly = [];
+      for (let i = 0; i < 6; i++) {
+        const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+        monthly.push({
+          label: d.toLocaleString('en-GB', { month: 'short' }),
+          year: d.getFullYear(), month: d.getMonth(), count: 0
+        });
+      }
+
+      let cleanCompanies = 0, cleanEmployees = 0, empCount = 0;
+
+      const add = (key, exp) => {
+        const st = getExpiryStatus(exp);
+        const state = ['valid', 'warning', 'expired'].includes(st.state) ? st.state : 'none';
+        byCat[key][state]++;
+        totals[state]++;
+        if (state === 'valid' || state === 'warning') {
+          const t = new Date(exp + 'T00:00:00');
+          const m = monthly.find(x => x.year === t.getFullYear() && x.month === t.getMonth());
+          if (m) m.count++;
+        }
+        return state;
+      };
+
+      (portals || []).forEach(p => {
+        let companyClean = true;
+        [['cr', p.cr_expiry], ['bal', p.baladiya_expiry], ['cc', p.computer_card_expiry]].forEach(([k, exp]) => {
+          if (add(k, exp) === 'expired') companyClean = false;
+        });
+        (Array.isArray(p.employees) ? p.employees : []).forEach(e => {
+          empCount++;
+          let empClean = true;
+          [['qid', e.qid_expiry], ['pass', e.passport_expiry], ['agr', e.agreement_expiry]].forEach(([k, exp]) => {
+            if (add(k, exp) === 'expired') { empClean = false; companyClean = false; }
+          });
+          if (empClean) cleanEmployees++;
+        });
+        if (companyClean) cleanCompanies++;
+      });
+
+      const tracked = totals.valid + totals.warning + totals.expired;
+      const all = tracked + totals.none;
+      return { byCat, totals, monthly, tracked, all, cleanCompanies, cleanEmployees, empCount };
+    }
+
+    function setBarWidth(id, pct) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.style.width = '0%';
+      requestAnimationFrame(() => requestAnimationFrame(() => { el.style.width = Math.max(0, Math.min(100, pct)) + '%'; }));
+    }
+
+    function renderHero(scopePortals, stats, expiringCount, expiredCount) {
+      const now = new Date();
+      const hr = now.getHours();
+      const hello = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
+      const rawName = (currentUser && currentUser.email ? currentUser.email.split('@')[0] : '') || 'there';
+      const niceName = rawName.replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+
+      const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+      set('hero-date', now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
+      set('hero-greeting', `${hello}, ${niceName}`);
+      set('hero-sub', isAdminUser
+        ? `Monitoring ${scopePortals.length} ${scopePortals.length === 1 ? 'company' : 'companies'} and ${stats.empCount} employees across the ProTrack vault.`
+        : `${(activePortal && activePortal.company_name) || 'Your company'} — live document status and renewal alerts.`);
+
+      const chip = (color, text) => `<span class="hero-chip"><i style="background:${color}"></i>${esc(text)}</span>`;
+      const chipsEl = document.getElementById('hero-chips');
+      if (chipsEl) {
+        chipsEl.innerHTML =
+          chip('#34d399', `${stats.totals.valid} valid`) +
+          chip('#fbbf24', `${expiringCount} expiring soon`) +
+          chip('#f87171', `${expiredCount} expired`) +
+          chip('#7dd3fc', `${stats.all} documents tracked`);
+      }
+
+      const score = stats.tracked ? Math.round((stats.totals.valid / stats.tracked) * 100) : 0;
+      const C = 339.292;
+      const arc = document.getElementById('hero-ring-arc');
+      if (arc) {
+        arc.style.strokeDashoffset = C;
+        requestAnimationFrame(() => requestAnimationFrame(() => { arc.style.strokeDashoffset = C * (1 - score / 100); }));
+      }
+      const scoreEl = document.getElementById('hero-score');
+      if (scoreEl) {
+        const t0 = performance.now(), dur = 1400;
+        (function tick(now2) {
+          const k = Math.min((now2 - t0) / dur, 1);
+          scoreEl.textContent = Math.round(score * (1 - Math.pow(1 - k, 3))) + '%';
+          if (k < 1) requestAnimationFrame(tick);
+        })(t0);
+      }
+    }
+
+    function renderKpiBars(stats, expiringCount, expiredCount, companyCount) {
+      const pct = (n, d) => d ? Math.round((n / d) * 100) : 0;
+      const setTxt = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+
+      const cPct = pct(stats.cleanCompanies, companyCount);
+      setTxt('kpi-sub-companies', companyCount ? `${cPct}% fully compliant` : 'No companies yet');
+      setBarWidth('kpi-bar-companies', cPct);
+
+      const ePct = pct(expiringCount, stats.tracked);
+      setTxt('kpi-sub-expiring', stats.tracked ? `${ePct}% of tracked documents` : 'Renewal alerts due soon');
+      setBarWidth('kpi-bar-expiring', ePct);
+
+      const xPct = pct(expiredCount, stats.tracked);
+      setTxt('kpi-sub-expired', stats.tracked ? `${xPct}% of tracked documents` : 'Immediate renewal needed');
+      setBarWidth('kpi-bar-expired', xPct);
+
+      const mPct = pct(stats.cleanEmployees, stats.empCount);
+      setTxt('kpi-sub-employees', stats.empCount ? `${mPct}% with no expired docs` : 'Click to search staff →');
+      setBarWidth('kpi-bar-employees', mPct);
+    }
+
+    function renderDonut(stats) {
+      const segsEl = document.getElementById('donut-segs');
+      const legendEl = document.getElementById('donut-legend');
+      const totalEl = document.getElementById('donut-total');
+      if (!segsEl || !legendEl) return;
+
+      const R = 70, C = 2 * Math.PI * R;
+      const order = ['valid', 'warning', 'expired', 'none'];
+      const total = stats.all;
+      if (totalEl) animateCounter('donut-total', total);
+
+      let cum = 0;
+      const visible = order.filter(k => stats.totals[k] > 0).length;
+      const gap = visible > 1 ? 3 : 0;
+      segsEl.innerHTML = order.map((k, i) => {
+        const n = stats.totals[k];
+        if (!n || !total) return '';
+        const len = Math.max((n / total) * C - gap, 0.5);
+        const off = -cum;
+        cum += (n / total) * C;
+        return `<circle class="donut-seg" data-len="${len.toFixed(2)}" data-c="${C.toFixed(2)}" cx="90" cy="90" r="${R}" fill="none"
+          stroke="${STATE_META[k].color}" stroke-width="18" stroke-dasharray="0 ${C.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"
+          style="transition-delay:${(i * 0.14).toFixed(2)}s"><title>${esc(STATE_META[k].label)}: ${n}</title></circle>`;
+      }).join('');
+
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        segsEl.querySelectorAll('.donut-seg').forEach(c => {
+          c.setAttribute('stroke-dasharray', `${c.dataset.len} ${c.dataset.c}`);
+        });
+      }));
+
+      legendEl.innerHTML = order.map(k => {
+        const n = stats.totals[k];
+        const pct = total ? Math.round((n / total) * 100) : 0;
+        return `
+          <div class="legend-row flex items-center justify-between gap-3 px-2.5 py-2 rounded-xl">
+            <span class="flex items-center gap-2.5 text-xs font-semibold text-slate-700">
+              <i class="w-2.5 h-2.5 rounded-full inline-block" style="background:${STATE_META[k].color}"></i>${esc(STATE_META[k].label)}
+            </span>
+            <span class="num text-xs font-extrabold text-slate-900">${n} <span class="text-slate-400 font-semibold">· ${pct}%</span></span>
+          </div>`;
+      }).join('');
+    }
+
+    function renderCategoryBars(stats) {
+      const box = document.getElementById('cat-bars');
+      if (!box) return;
+      box.innerHTML = DOC_CATEGORIES.map(c => {
+        const d = stats.byCat[c.key];
+        const total = d.valid + d.warning + d.expired + d.none;
+        const seg = (k) => total && d[k]
+          ? `<div class="cat-seg" data-w="${(d[k] / total * 100).toFixed(2)}" style="background:${STATE_META[k].color}" title="${esc(STATE_META[k].label)}: ${d[k]}"></div>`
+          : '';
+        return `
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-bold text-slate-700">${esc(c.label)}</span>
+              <span class="num text-[11px] font-semibold text-slate-400">
+                ${d.expired ? `<b class="text-red-500">${d.expired} expired</b> · ` : ''}${d.warning ? `<b class="text-amber-500">${d.warning} soon</b> · ` : ''}${total} total
+              </span>
+            </div>
+            <div class="cat-track">${seg('valid')}${seg('warning')}${seg('expired')}${seg('none')}</div>
+          </div>`;
+      }).join('');
+
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        box.querySelectorAll('.cat-seg').forEach((el, i) => {
+          el.style.transitionDelay = (i % 4) * 0.06 + 's';
+          el.style.width = el.dataset.w + '%';
+        });
+      }));
+    }
+
+    function renderTimeline(stats) {
+      const host = document.getElementById('timeline-chart');
+      if (!host) return;
+      const W = 720, H = 250, L = 42, R = 24, T = 28, B = 38;
+      const iw = W - L - R, ih = H - T - B;
+      const pts = stats.monthly;
+      const maxVal = Math.max(...pts.map(p => p.count), 0);
+      const step = Math.max(1, Math.ceil(Math.max(maxVal, 4) / 4));
+      const yMax = step * 4;
+      const X = i => L + (iw * i) / (pts.length - 1);
+      const Y = v => T + ih * (1 - v / yMax);
+
+      let line = `M ${X(0)} ${Y(pts[0].count)}`;
+      for (let i = 1; i < pts.length; i++) {
+        const mx = (X(i - 1) + X(i)) / 2;
+        line += ` C ${mx} ${Y(pts[i - 1].count)}, ${mx} ${Y(pts[i].count)}, ${X(i)} ${Y(pts[i].count)}`;
+      }
+      const area = `${line} L ${X(pts.length - 1)} ${T + ih} L ${X(0)} ${T + ih} Z`;
+
+      let grid = '';
+      for (let t = 0; t <= 4; t++) {
+        const v = step * t, y = Y(v);
+        grid += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="${t === 0 ? '0' : '4 5'}"/>
+                 <text x="${L - 10}" y="${y + 4}" text-anchor="end" font-size="11" font-weight="600" fill="#94a3b8">${v}</text>`;
+      }
+
+      const dots = pts.map((p, i) => `
+        <g class="tl-dot" style="animation-delay:${(0.5 + i * 0.22).toFixed(2)}s">
+          <circle cx="${X(i)}" cy="${Y(p.count)}" r="14" fill="transparent"/>
+          <circle cx="${X(i)}" cy="${Y(p.count)}" r="6" fill="#fff" stroke="#0284c7" stroke-width="3.5"/>
+          <text x="${X(i)}" y="${Y(p.count) - 15}" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">${p.count}</text>
+          <title>${esc(p.label)} ${p.year}: ${p.count} document(s) expiring</title>
+        </g>`).join('');
+
+      const labels = pts.map((p, i) =>
+        `<text x="${X(i)}" y="${H - 12}" text-anchor="middle" font-size="12" font-weight="700" fill="#64748b">${esc(p.label)}</text>`).join('');
+
+      host.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Upcoming document expiries by month">
+          <defs>
+            <linearGradient id="tlArea" gradientUnits="userSpaceOnUse" x1="0" y1="${T}" x2="0" y2="${T + ih}">
+              <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.32"/>
+              <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.02"/>
+            </linearGradient>
+            <linearGradient id="tlLine" gradientUnits="userSpaceOnUse" x1="${L}" y1="0" x2="${W - R}" y2="0">
+              <stop offset="0%" stop-color="#0369a1"/>
+              <stop offset="60%" stop-color="#0ea5e9"/>
+              <stop offset="100%" stop-color="#6366f1"/>
+            </linearGradient>
+          </defs>
+          ${grid}
+          <path class="tl-area" d="${area}" fill="url(#tlArea)"/>
+          <path class="tl-line" pathLength="1" d="${line}" fill="none" stroke="url(#tlLine)" stroke-width="3.5" stroke-linejoin="round"/>
+          ${dots}${labels}
+        </svg>`;
+
+      const sum = document.getElementById('timeline-summary');
+      if (sum) {
+        const totalSoon = pts.reduce((s, p) => s + p.count, 0);
+        const peak = pts.reduce((a, b) => (b.count > a.count ? b : a), pts[0]);
+        sum.textContent = totalSoon
+          ? `${totalSoon} document(s) due in the next 6 months • busiest: ${peak.label} (${peak.count})`
+          : 'No documents are due for renewal in the next 6 months';
+      }
+    }
+
+    function renderDashboardVisuals(scopePortals, expiringCount, expiredCount) {
+      const stats = collectDocStats(scopePortals);
+      renderHero(scopePortals, stats, expiringCount, expiredCount);
+      renderKpiBars(stats, expiringCount, expiredCount, scopePortals.length);
+      renderDonut(stats);
+      renderCategoryBars(stats);
+      renderTimeline(stats);
+      if (window.lucide) lucide.createIcons();
+    }
+
     function refreshExecutiveDashboard() {
       const scopePortals = isAdminUser ? allPortals : (activePortal ? [activePortal] : []);
       const { expiring, expired, totalEmployees } = collectAllAlertsFromPortals(scopePortals);
+      renderDashboardVisuals(scopePortals, expiring.length, expired.length);
 
       animateCounter('kpi-total-companies', scopePortals.length);
       animateCounter('kpi-expiring-30', expiring.length);
@@ -1595,7 +2096,7 @@
 
       const activeBtn = document.getElementById('nav-' + viewName);
       if (activeBtn) {
-        activeBtn.className = 'w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition bg-protrack-700 text-white shadow-xs';
+        activeBtn.className = 'w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition nav-active text-white';
       }
 
       const titleEl = document.getElementById('exec-page-title');
@@ -2138,6 +2639,8 @@
       ];
 
       document.getElementById('print-sheet-body').innerHTML = `
+        <table class="w-full border-collapse"><thead><tr><td class="p-0"><div class="print-spacer print-head-space"></div></td></tr></thead>
+        <tbody><tr><td class="p-0 align-top"><div class="space-y-6">
         <!-- Brand Header -->
         <div class="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
           <div class="flex items-center gap-3.5">
@@ -2251,9 +2754,8 @@
           </div>
         ` : ''}
 
-        <div class="text-center text-xs font-semibold text-slate-600 pt-4 border-t border-slate-200">
-          by ProTrack, Mob: +974 5598 1090
-        </div>
+        </div></td></tr></tbody>
+        <tfoot><tr><td class="p-0"><div class="print-spacer print-foot-space"></div></td></tr></tfoot></table>
       `;
     }
 
