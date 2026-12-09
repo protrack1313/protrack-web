@@ -7,6 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -123,12 +124,6 @@
     .cat-seg { height: 100%; width: 0; transition: width 1.1s cubic-bezier(.16,1,.3,1); }
     .cat-track { height: 12px; border-radius: 9999px; background: #eef2f7; overflow: hidden; display: flex; gap: 2px; }
 
-    .tl-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: drawLine 1.7s .2s cubic-bezier(.4,0,.2,1) forwards; }
-    .tl-area { opacity: 0; animation: softIn 1s .9s ease forwards; }
-    .tl-dot { opacity: 0; transform-box: fill-box; transform-origin: center; animation: dotPop .55s cubic-bezier(.34,1.56,.64,1) forwards; cursor: pointer; }
-    @keyframes drawLine { to { stroke-dashoffset: 0; } }
-    @keyframes softIn { to { opacity: 1; } }
-    @keyframes dotPop { from { opacity: 0; transform: scale(.2); } to { opacity: 1; transform: scale(1); } }
 
     .nav-active {
       background: linear-gradient(90deg, #0369a1, #0ea5e9);
@@ -147,8 +142,7 @@
     .print-spacer { height: 0; }
 
     @media (prefers-reduced-motion: reduce) {
-      .hero-orb, .tl-line, .tl-area, .tl-dot, .brand-pulse { animation: none !important; }
-      .tl-line { stroke-dashoffset: 0; } .tl-area, .tl-dot { opacity: 1; }
+      .hero-orb, .brand-pulse { animation: none !important; }
     }
 
     @media print {
@@ -524,18 +518,6 @@
               </div>
               <div id="cat-bars" class="space-y-3.5"></div>
             </div>
-          </div>
-
-          <!-- CHARTS ROW 2 : EXPIRY TIMELINE -->
-          <div class="card-pro anim-up anim-d4">
-            <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
-              <div>
-                <h3 class="text-sm font-extrabold text-slate-900">Upcoming Expiries — Next 6 Months</h3>
-                <p id="timeline-summary" class="text-[11px] text-slate-500">Documents due for renewal each month</p>
-              </div>
-              <span class="w-8 h-8 rounded-lg bg-sky-100 text-protrack-700 flex items-center justify-center"><i data-lucide="line-chart" class="w-4 h-4"></i></span>
-            </div>
-            <div id="timeline-chart" class="w-full"></div>
           </div>
 
           <!-- 2 ALERT PANELS: EXPIRING SOON & EXPIRED -->
@@ -1078,6 +1060,9 @@
       return {
         name: '',
         joining_date: '',
+        mobile: '',
+        alt_mobile: '',
+        email: '',
         qid_number: '',
         qid_expiry: '',
         qid_file_url: '',
@@ -1423,79 +1408,12 @@
       }));
     }
 
-    function renderTimeline(stats) {
-      const host = document.getElementById('timeline-chart');
-      if (!host) return;
-      const W = 720, H = 250, L = 42, R = 24, T = 28, B = 38;
-      const iw = W - L - R, ih = H - T - B;
-      const pts = stats.monthly;
-      const maxVal = Math.max(...pts.map(p => p.count), 0);
-      const step = Math.max(1, Math.ceil(Math.max(maxVal, 4) / 4));
-      const yMax = step * 4;
-      const X = i => L + (iw * i) / (pts.length - 1);
-      const Y = v => T + ih * (1 - v / yMax);
-
-      let line = `M ${X(0)} ${Y(pts[0].count)}`;
-      for (let i = 1; i < pts.length; i++) {
-        const mx = (X(i - 1) + X(i)) / 2;
-        line += ` C ${mx} ${Y(pts[i - 1].count)}, ${mx} ${Y(pts[i].count)}, ${X(i)} ${Y(pts[i].count)}`;
-      }
-      const area = `${line} L ${X(pts.length - 1)} ${T + ih} L ${X(0)} ${T + ih} Z`;
-
-      let grid = '';
-      for (let t = 0; t <= 4; t++) {
-        const v = step * t, y = Y(v);
-        grid += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="${t === 0 ? '0' : '4 5'}"/>
-                 <text x="${L - 10}" y="${y + 4}" text-anchor="end" font-size="11" font-weight="600" fill="#94a3b8">${v}</text>`;
-      }
-
-      const dots = pts.map((p, i) => `
-        <g class="tl-dot" style="animation-delay:${(0.5 + i * 0.22).toFixed(2)}s">
-          <circle cx="${X(i)}" cy="${Y(p.count)}" r="14" fill="transparent"/>
-          <circle cx="${X(i)}" cy="${Y(p.count)}" r="6" fill="#fff" stroke="#0284c7" stroke-width="3.5"/>
-          <text x="${X(i)}" y="${Y(p.count) - 15}" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">${p.count}</text>
-          <title>${esc(p.label)} ${p.year}: ${p.count} document(s) expiring</title>
-        </g>`).join('');
-
-      const labels = pts.map((p, i) =>
-        `<text x="${X(i)}" y="${H - 12}" text-anchor="middle" font-size="12" font-weight="700" fill="#64748b">${esc(p.label)}</text>`).join('');
-
-      host.innerHTML = `
-        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Upcoming document expiries by month">
-          <defs>
-            <linearGradient id="tlArea" gradientUnits="userSpaceOnUse" x1="0" y1="${T}" x2="0" y2="${T + ih}">
-              <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.32"/>
-              <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.02"/>
-            </linearGradient>
-            <linearGradient id="tlLine" gradientUnits="userSpaceOnUse" x1="${L}" y1="0" x2="${W - R}" y2="0">
-              <stop offset="0%" stop-color="#0369a1"/>
-              <stop offset="60%" stop-color="#0ea5e9"/>
-              <stop offset="100%" stop-color="#6366f1"/>
-            </linearGradient>
-          </defs>
-          ${grid}
-          <path class="tl-area" d="${area}" fill="url(#tlArea)"/>
-          <path class="tl-line" pathLength="1" d="${line}" fill="none" stroke="url(#tlLine)" stroke-width="3.5" stroke-linejoin="round"/>
-          ${dots}${labels}
-        </svg>`;
-
-      const sum = document.getElementById('timeline-summary');
-      if (sum) {
-        const totalSoon = pts.reduce((s, p) => s + p.count, 0);
-        const peak = pts.reduce((a, b) => (b.count > a.count ? b : a), pts[0]);
-        sum.textContent = totalSoon
-          ? `${totalSoon} document(s) due in the next 6 months • busiest: ${peak.label} (${peak.count})`
-          : 'No documents are due for renewal in the next 6 months';
-      }
-    }
-
     function renderDashboardVisuals(scopePortals, expiringCount, expiredCount) {
       const stats = collectDocStats(scopePortals);
       renderHero(scopePortals, stats, expiringCount, expiredCount);
       renderKpiBars(stats, expiringCount, expiredCount, scopePortals.length);
       renderDonut(stats);
       renderCategoryBars(stats);
-      renderTimeline(stats);
       if (window.lucide) lucide.createIcons();
     }
 
@@ -1728,6 +1646,9 @@
           (emp.qid_number || '').toLowerCase().includes(query) ||
           (emp.passport_number || '').toLowerCase().includes(query) ||
           (emp.agreement_number || '').toLowerCase().includes(query) ||
+          (emp.mobile || '').toLowerCase().includes(query) ||
+          (emp.alt_mobile || '').toLowerCase().includes(query) ||
+          (emp.email || '').toLowerCase().includes(query) ||
           (portal.company_name || '').toLowerCase().includes(query)
         );
       });
@@ -1755,6 +1676,7 @@
                   <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-protrack-800">${esc(portal.company_name || 'Company')}</span>
                 </div>
                 <p class="text-[11px] text-slate-500 mt-0.5">Joining Date: <strong>${esc(isoToDMY(emp.joining_date) || '—')}</strong></p>
+                ${renderEmpContactLine(emp)}
               </div>
               <button type="button" onclick="openEmployeeDetailModal('${portal.id || ''}', ${empIdx})"
                 class="px-3 py-1.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold shrink-0 transition">
@@ -1839,6 +1761,21 @@
           <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
             <p class="text-[10px] font-bold uppercase text-slate-400">Joining Date</p>
             <p class="text-sm font-extrabold text-slate-900 mt-1">${esc(isoToDMY(emp.joining_date) || '—')}</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+            <p class="text-[10px] font-bold uppercase text-slate-400">Mobile Number</p>
+            <p class="text-sm font-extrabold text-slate-900 mt-1">${emp.mobile ? `<a href="tel:${esc(String(emp.mobile).replace(/[^+\d]/g, ''))}" class="hover:underline">${esc(emp.mobile)}</a>` : '—'}</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+            <p class="text-[10px] font-bold uppercase text-slate-400">Alternative Mobile</p>
+            <p class="text-sm font-extrabold text-slate-900 mt-1">${emp.alt_mobile ? `<a href="tel:${esc(String(emp.alt_mobile).replace(/[^+\d]/g, ''))}" class="hover:underline">${esc(emp.alt_mobile)}</a>` : '—'}</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+            <p class="text-[10px] font-bold uppercase text-slate-400">Email ID</p>
+            <p class="text-sm font-extrabold text-slate-900 mt-1 break-all">${emp.email ? `<a href="mailto:${esc(emp.email)}" class="hover:underline">${esc(emp.email)}</a>` : '—'}</p>
           </div>
         </div>
 
@@ -2433,6 +2370,24 @@
             )}
           </div>
 
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Mobile Number</label>
+              <input type="tel" inputmode="tel" value="${esc(emp.mobile)}" oninput="setEmpField(${idx}, 'mobile', this.value)" placeholder="+974 5XXX XXXX"
+                class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-protrack-700" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Alternative Mobile</label>
+              <input type="tel" inputmode="tel" value="${esc(emp.alt_mobile)}" oninput="setEmpField(${idx}, 'alt_mobile', this.value)" placeholder="Alternative number"
+                class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-protrack-700" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Email ID</label>
+              <input type="email" value="${esc(emp.email)}" oninput="setEmpField(${idx}, 'email', this.value)" placeholder="name@example.com"
+                class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-protrack-700" />
+            </div>
+          </div>
+
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
             <div class="bg-white rounded-xl border border-slate-200 p-3.5 space-y-2.5">
               <div class="flex items-center justify-between gap-1">
@@ -2736,7 +2691,14 @@
                 <tbody class="divide-y divide-slate-100">
                   ${emps.map(e => `
                     <tr>
-                      <td class="p-3 font-bold text-slate-900">${esc(e.name || '—')}</td>
+                      <td class="p-3 font-bold text-slate-900">
+                        ${esc(e.name || '—')}
+                        ${(e.mobile || e.alt_mobile || e.email) ? `<div class="mt-1 text-[10px] font-medium text-slate-500 leading-snug">
+                          ${e.mobile ? `<div>Mob: ${esc(e.mobile)}</div>` : ''}
+                          ${e.alt_mobile ? `<div>Alt: ${esc(e.alt_mobile)}</div>` : ''}
+                          ${e.email ? `<div class="break-all">${esc(e.email)}</div>` : ''}
+                        </div>` : ''}
+                      </td>
                       <td class="p-3">${esc(isoToDMY(e.joining_date) || '—')}</td>
                       <td class="p-3">${esc(e.qid_number || '—')} <span class="text-slate-500">(${esc(isoToDMY(e.qid_expiry) || '—')})</span></td>
                       <td class="p-3">${esc(e.passport_number || '—')} <span class="text-slate-500">(${esc(isoToDMY(e.passport_expiry) || '—')})</span></td>
@@ -2763,6 +2725,145 @@
       singleEmployeePrintIndex = null;
       document.getElementById('print-sheet-modal').classList.add('hidden');
     }
+
+    /* ===================== EMPLOYEE CONTACT LINE ===================== */
+    function renderEmpContactLine(emp) {
+      const parts = [];
+      const tel = v => esc(String(v).replace(/[^+\d]/g, ''));
+      if (emp.mobile) parts.push(`<a href="tel:${tel(emp.mobile)}" class="hover:underline"><b class="text-slate-400 font-semibold">Mob:</b> ${esc(emp.mobile)}</a>`);
+      if (emp.alt_mobile) parts.push(`<a href="tel:${tel(emp.alt_mobile)}" class="hover:underline"><b class="text-slate-400 font-semibold">Alt:</b> ${esc(emp.alt_mobile)}</a>`);
+      if (emp.email) parts.push(`<a href="mailto:${esc(emp.email)}" class="hover:underline break-all"><b class="text-slate-400 font-semibold">Email:</b> ${esc(emp.email)}</a>`);
+      if (!parts.length) return '';
+      return `<div class="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] font-semibold text-slate-700 mt-1">${parts.join('')}</div>`;
+    }
+
+    /* ===================== WATERMARK ON EVERY VIEWED / DOWNLOADED FILE =====================
+       Every link that points to a file in the Supabase storage bucket (View / Open / Download)
+       is intercepted. The original file stays untouched in storage; a copy with the grey
+       "by ProTrack" footer is generated in the browser and handed to the user. */
+    const WATERMARK_TEXT = 'by ProTrack, Mob: +974 5598 1090';
+
+    function wmSniff(b) {
+      if (b.length > 4 && b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46) return 'pdf';
+      if (b.length > 3 && b[0] === 0xFF && b[1] === 0xD8) return 'jpg';
+      if (b.length > 4 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47) return 'png';
+      return 'other';
+    }
+
+    async function wmStampPdf(bytes) {
+      const { PDFDocument, StandardFonts, rgb, degrees } = PDFLib;
+      const pdf = await PDFDocument.load(bytes, { ignoreEncryption: true });
+      const font = await pdf.embedFont(StandardFonts.Helvetica);
+      const size = 9;
+      const tw = font.widthOfTextAtSize(WATERMARK_TEXT, size);
+
+      pdf.getPages().forEach(page => {
+        const { width: w, height: h } = page.getSize();
+        const rot = ((page.getRotation().angle % 360) + 360) % 360;
+        let x, y, ang = 0;
+        if (rot === 90)       { x = w - 8;        y = (h - tw) / 2; ang = 90; }
+        else if (rot === 180) { x = (w + tw) / 2; y = h - 10;       ang = 180; }
+        else if (rot === 270) { x = 8;            y = (h + tw) / 2; ang = -90; }
+        else                  { x = (w - tw) / 2; y = 10; }
+        page.drawText(WATERMARK_TEXT, {
+          x, y, size, font,
+          color: rgb(0.6, 0.63, 0.67),
+          opacity: 0.85,
+          rotate: degrees(ang)
+        });
+      });
+      const out = await pdf.save();
+      return new Blob([out], { type: 'application/pdf' });
+    }
+
+    async function wmStampImage(blob, mime) {
+      const bmp = await createImageBitmap(blob);
+      const c = document.createElement('canvas');
+      c.width = bmp.width; c.height = bmp.height;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(bmp, 0, 0);
+      const fs = Math.max(11, Math.round(c.width * 0.018));
+      ctx.font = `600 ${fs}px Inter, Arial, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillStyle = 'rgba(156,163,175,0.9)';
+      ctx.fillText(WATERMARK_TEXT, c.width / 2, c.height - Math.round(fs * 0.7));
+      return new Promise(res => c.toBlob(b => res(b), mime, 0.92));
+    }
+
+    async function wmFetchStamped(url) {
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const bytes = new Uint8Array(await resp.arrayBuffer());
+      const kind = wmSniff(bytes);
+
+      if (kind === 'pdf') {
+        if (!window.PDFLib) throw new Error('PDF library not loaded');
+        return { blob: await wmStampPdf(bytes), kind };
+      }
+      if (kind === 'jpg' || kind === 'png') {
+        const mime = kind === 'jpg' ? 'image/jpeg' : 'image/png';
+        return { blob: await wmStampImage(new Blob([bytes], { type: mime }), mime), kind };
+      }
+      return { blob: new Blob([bytes]), kind };
+    }
+
+    function wmFileName(a, kind) {
+      let n = a.getAttribute('download');
+      if (!n) {
+        try { n = decodeURIComponent(new URL(a.href).pathname.split('/').pop()); } catch (_) { n = 'document'; }
+      }
+      if (!/\.[a-z0-9]{2,4}$/i.test(n)) {
+        n += kind === 'pdf' ? '.pdf' : kind === 'jpg' ? '.jpg' : kind === 'png' ? '.png' : '';
+      }
+      return n;
+    }
+
+    function wmSaveBlob(blobOrUrl, name, isUrl) {
+      const tmp = document.createElement('a');
+      tmp.href = isUrl ? blobOrUrl : URL.createObjectURL(blobOrUrl);
+      tmp.download = name;
+      tmp.dataset.wmSkip = '1';
+      document.body.appendChild(tmp);
+      tmp.click();
+      tmp.remove();
+      if (!isUrl) setTimeout(() => URL.revokeObjectURL(tmp.href), 60000);
+    }
+
+    async function wmHandleAnchor(a) {
+      const url = a.href;
+      const isDownload = a.hasAttribute('download');
+      const win = isDownload ? null : window.open('', '_blank');
+      if (win) {
+        win.document.write('<p style="font-family:Arial,sans-serif;color:#64748b;padding:24px">Preparing document…</p>');
+      }
+      toast('Preparing document with ProTrack footer…', 'info');
+
+      try {
+        const { blob, kind } = await wmFetchStamped(url);
+        const name = wmFileName(a, kind);
+        if (win) {
+          const blobUrl = URL.createObjectURL(blob);
+          win.location.href = blobUrl;
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 120000);
+        } else {
+          wmSaveBlob(blob, name, false);
+        }
+      } catch (err) {
+        console.error('Watermark error:', err);
+        toast('Footer could not be added (' + err.message + '). Original file opened.', 'error');
+        if (win) win.location.href = url;
+        else wmSaveBlob(url, wmFileName(a, ''), true);
+      }
+    }
+
+    document.addEventListener('click', function (e) {
+      const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a || a.dataset.wmSkip) return;
+      if (!/\/storage\/v1\/object\/public\//.test(a.href)) return;
+      e.preventDefault();
+      wmHandleAnchor(a);
+    }, true);
 
     function toast(msg, type = 'info') {
       const box = document.getElementById('toast-box');
