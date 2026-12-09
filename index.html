@@ -221,6 +221,30 @@
     </div>
   </div>
 
+  <!-- ACCOUNT SUSPENDED SCREEN -->
+  <div id="suspended-view" class="hidden min-h-screen flex items-center justify-center bg-gradient-to-br from-navy-950 via-navy-900 to-slate-900 p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden text-center">
+      <div class="bg-red-600 px-8 py-8">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-white/20 flex items-center justify-center text-3xl">🔒</div>
+        <h1 class="text-xl font-extrabold text-white mt-3">Account Suspended</h1>
+        <p class="text-xs text-red-100 mt-1">Payment Due • Access Temporarily Stopped</p>
+      </div>
+      <div class="p-8 space-y-4">
+        <p class="text-sm text-slate-700 font-semibold">Your ProTrack account has been temporarily suspended due to pending subscription fees.</p>
+        <p id="suspended-reason" class="text-xs text-slate-600 bg-red-50 border border-red-200 rounded-xl p-3"></p>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <p class="text-[11px] text-slate-500 uppercase font-semibold">Contact ProTrack Admin</p>
+          <a href="tel:+97455981090" class="text-lg font-extrabold text-protrack-700">+974 5598 1090</a>
+        </div>
+        <p class="text-[11px] text-slate-400">Your data and documents are safe. Access will be restored as soon as the fee is received.</p>
+        <button type="button" onclick="logout()"
+          class="w-full py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-semibold text-sm transition">
+          Sign Out
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- AUTHENTICATED EXECUTIVE SHELL -->
   <div id="app-view" class="hidden min-h-screen flex flex-col lg:flex-row">
 
@@ -571,6 +595,8 @@
                 </div>
               </div>
               <div class="flex flex-wrap items-center gap-2">
+                <select id="snap-company-switch" onchange="switchActiveCompany(this.value)" title="Switch company"
+                  class="hidden max-w-[210px] px-3 py-2 rounded-xl bg-navy-800 text-white text-xs font-semibold border border-slate-700 focus:outline-none focus:border-sky-400"></select>
                 <button type="button" onclick="setSidebarView('employees')"
                   class="px-3.5 py-2 rounded-xl bg-navy-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold inline-flex items-center gap-1.5 border border-slate-700 transition">
                   <i data-lucide="users" class="w-3.5 h-3.5"></i>
@@ -654,12 +680,18 @@
             </div>
 
             <!-- Search + Status Filter Controls -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
               <div class="md:col-span-2 relative">
                 <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
                 <input type="text" id="emp-directory-search" oninput="renderEmployeeSearchDirectory()"
                   placeholder="Type Employee Name, QID No., Passport No., or Agreement No...."
                   class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-protrack-700 focus:bg-white transition" />
+              </div>
+              <div>
+                <select id="emp-company-filter" onchange="onEmpCompanyFilterChange()"
+                  class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-protrack-700">
+                  <option value="all">All Companies</option>
+                </select>
               </div>
               <div>
                 <select id="emp-status-filter" onchange="renderEmployeeSearchDirectory()"
@@ -807,6 +839,26 @@
                 <input type="text" id="comp-owner-uid" placeholder="uuid-from-supabase-auth"
                   class="w-full px-3.5 py-2 bg-sky-50/40 border border-sky-200 rounded-xl text-xs font-mono focus:outline-none focus:border-protrack-700" />
               </div>
+
+              <!-- Subscription / Suspension controls -->
+              <div class="sm:col-span-2 pt-3 border-t border-dashed border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-red-700 mb-1">Account Status</label>
+                  <select id="comp-account-status" onchange="onAccountStatusChange()"
+                    class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-protrack-700">
+                    <option value="active">Active</option>
+                    <option value="suspended">Suspended</option>
+                  </select>
+                </div>
+                <div id="comp-valid-till-field"></div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-bold text-red-700 mb-1">Suspension Reason (shown to the user)</label>
+                  <textarea id="comp-suspension-reason" rows="2" oninput="activePortal.suspension_reason = this.value"
+                    placeholder="Annual subscription fee overdue — Please contact ProTrack at +974 5598 1090"
+                    class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-protrack-700"></textarea>
+                  <p class="text-[10px] text-slate-400 mt-1">Leave "Valid Till" empty for no auto-expiry. Access stops automatically after that date.</p>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -951,6 +1003,7 @@
 
     let currentUser = null;
     let isAdminUser = false;
+    let empCompanyFilter = 'all';
     let allPortals = [];
     let activePortal = emptyPortal();
     let currentSidebarView = 'dashboard';
@@ -1052,6 +1105,9 @@
         computer_card_file_name: '',
         tax_number: '',
         other_info: '',
+        account_status: 'active',
+        suspension_reason: '',
+        subscription_valid_till: '',
         employees: []
       };
     }
@@ -1284,7 +1340,9 @@
       set('hero-greeting', `${hello}, ${niceName}`);
       set('hero-sub', isAdminUser
         ? `Monitoring ${scopePortals.length} ${scopePortals.length === 1 ? 'company' : 'companies'} and ${stats.empCount} employees across the ProTrack vault.`
-        : `${(activePortal && activePortal.company_name) || 'Your company'} — live document status and renewal alerts.`);
+        : (scopePortals.length > 1
+            ? `Monitoring your ${scopePortals.length} companies and ${stats.empCount} employees — live document status and renewal alerts.`
+            : `${(scopePortals[0] && scopePortals[0].company_name) || (activePortal && activePortal.company_name) || 'Your company'} — live document status and renewal alerts.`));
 
       const chip = (color, text) => `<span class="hero-chip"><i style="background:${color}"></i>${esc(text)}</span>`;
       const chipsEl = document.getElementById('hero-chips');
@@ -1418,7 +1476,7 @@
     }
 
     function refreshExecutiveDashboard() {
-      const scopePortals = isAdminUser ? allPortals : (activePortal ? [activePortal] : []);
+      const scopePortals = getScopePortals();
       const { expiring, expired, totalEmployees } = collectAllAlertsFromPortals(scopePortals);
       renderDashboardVisuals(scopePortals, expiring.length, expired.length);
 
@@ -1464,6 +1522,18 @@
           : 'PT';
       }
       document.getElementById('snap-company-title').textContent = p.company_name || 'Company Profile';
+
+      const sw = document.getElementById('snap-company-switch');
+      if (sw) {
+        const myList = isAdminUser ? [] : getScopePortals();
+        if (myList.length > 1) {
+          sw.classList.remove('hidden');
+          sw.innerHTML = (p.id ? '' : '<option value="" selected disabled>— New company (unsaved) —</option>') +
+            myList.map(x => `<option value="${esc(x.id)}" ${x.id === p.id ? 'selected' : ''}>${esc(x.company_name || 'Untitled Company')}</option>`).join('');
+        } else {
+          sw.classList.add('hidden');
+        }
+      }
 
       const tiles = [
         { label: 'Company Name', val: p.company_name || '—' },
@@ -1533,11 +1603,122 @@
       `;
     }
 
+    // Companies the logged-in person may see: admin = everything, user = all companies they own / are assigned to
+    function getScopePortals() {
+      if (isAdminUser) return allPortals;
+      const uid = currentUser && currentUser.id;
+      const mail = ((currentUser && currentUser.email) || '').toLowerCase();
+      return allPortals.filter(p => (p.owner_user_id === uid || (p.assigned_email || '').toLowerCase() === mail) && !isPortalSuspended(p));
+    }
+
+    // ===== ACCOUNT SUSPENSION / SUBSCRIPTION =====
+    const PROTRACK_CONTACT = '+974 5598 1090';
+    const DEFAULT_SUSPEND_REASON = 'Annual subscription fee overdue — Please contact ProTrack at ' + PROTRACK_CONTACT;
+
+    function todayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function isSubscriptionExpired(p) {
+      const v = p && p.subscription_valid_till;
+      return Boolean(v) && /^\d{4}-\d{2}-\d{2}/.test(v) && todayISO() > v.slice(0, 10);
+    }
+
+    function isPortalSuspended(p) {
+      return Boolean(p) && (p.account_status === 'suspended' || isSubscriptionExpired(p));
+    }
+
+    function onAccountStatusChange() {
+      if (!activePortal) activePortal = emptyPortal();
+      const st = document.getElementById('comp-account-status').value;
+      activePortal.account_status = st;
+      const r = document.getElementById('comp-suspension-reason');
+      if (st === 'suspended' && !r.value.trim()) {
+        r.value = DEFAULT_SUSPEND_REASON;
+        activePortal.suspension_reason = r.value;
+      }
+    }
+
+    // Admin: 1-click Suspend / Activate from the directory
+    async function adminSetPortalStatus(id, status) {
+      if (!isAdminUser) return;
+      const found = allPortals.find(p => p.id === id);
+      if (!found) return;
+
+      const payload = { account_status: status, updated_at: new Date().toISOString() };
+      if (status === 'suspended') {
+        const reason = prompt('Suspension reason (shown to the user):', found.suspension_reason || DEFAULT_SUSPEND_REASON);
+        if (reason === null) return;
+        payload.suspension_reason = reason.trim() || DEFAULT_SUSPEND_REASON;
+      } else {
+        if (!confirm('Activate "' + (found.company_name || 'this company') + '" again?')) return;
+        payload.suspension_reason = null;
+        // expired valid-till would re-block instantly, so ask for a new date
+        if (isSubscriptionExpired(found)) {
+          const nd = prompt('Subscription Valid Till has passed. Enter new date (DD/MM/YYYY) or leave empty for no expiry:', '');
+          if (nd === null) return;
+          if (nd.trim()) {
+            const iso = dmyToISO(nd.trim());
+            if (!iso) return toast('Invalid date. Use DD/MM/YYYY.', 'error');
+            payload.subscription_valid_till = iso;
+          } else {
+            payload.subscription_valid_till = null;
+          }
+        }
+      }
+
+      const { error } = await db.from('company_portals').update(payload).eq('id', id);
+      if (error) return toast('Status update failed: ' + error.message, 'error');
+      await loadPortals();
+      if (currentSidebarView === 'companies') renderCompanyDirectory();
+      toast(status === 'suspended' ? 'Company suspended.' : 'Company activated.', 'success');
+    }
+
+    // Normal user: if every company of this user is suspended -> show the Account Suspended screen
+    function enforceSuspension() {
+      if (isAdminUser || !currentUser) return false;
+      const uid = currentUser.id;
+      const mail = (currentUser.email || '').toLowerCase();
+      const mineAll = allPortals.filter(p => p.owner_user_id === uid || (p.assigned_email || '').toLowerCase() === mail);
+      if (!mineAll.length || !mineAll.every(isPortalSuspended)) return false;
+
+      const first = mineAll[0];
+      const expired = isSubscriptionExpired(first) && first.account_status !== 'suspended';
+      document.getElementById('suspended-reason').textContent =
+        expired ? 'Your portal subscription period has ended. Please renew to continue.' : (first.suspension_reason || DEFAULT_SUSPEND_REASON);
+      document.getElementById('app-view').classList.add('hidden');
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('suspended-view').classList.remove('hidden');
+      return true;
+    }
+
+    function switchActiveCompany(id) {
+      const found = allPortals.find(p => p.id === id);
+      if (!found) return;
+      activePortal = Object.assign(emptyPortal(), deepCopy(found));
+      if (!Array.isArray(activePortal.employees)) activePortal.employees = [];
+      refreshExecutiveDashboard();
+    }
+
+    function onEmpCompanyFilterChange() {
+      const v = document.getElementById('emp-company-filter').value;
+      empCompanyFilter = v || 'all';
+      if (empCompanyFilter !== 'all') {
+        const found = allPortals.find(x => x.id === empCompanyFilter);
+        if (found && (!activePortal || activePortal.id !== found.id)) {
+          activePortal = Object.assign(emptyPortal(), deepCopy(found));
+          if (!Array.isArray(activePortal.employees)) activePortal.employees = [];
+        }
+      }
+      renderEmployeeSearchDirectory();
+    }
+
     function renderCompanyDirectory() {
       const box = document.getElementById('company-directory-list');
       const query = (document.getElementById('company-search-input')?.value || '').trim().toLowerCase();
 
-      const list = (isAdminUser ? allPortals : [activePortal]).filter(p => {
+      const list = getScopePortals().filter(p => {
         if (!p) return false;
         if (!query) return true;
         return (
@@ -1565,6 +1746,9 @@
               <div class="min-w-0">
                 <div class="flex items-center gap-2 flex-wrap">
                   <h4 class="text-sm font-bold text-slate-900 truncate">${esc(p.company_name || 'Untitled Company')}</h4>
+                  ${isAdminUser ? (isPortalSuspended(p)
+                    ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-red-600 text-white">SUSPENDED${p.account_status !== 'suspended' ? ' (Expired)' : ''}</span>`
+                    : `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Active</span>`) : ''}
                   ${subAlerts.expired.length ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-red-100 text-red-700">${subAlerts.expired.length} Expired</span>` : ''}
                   ${subAlerts.expiring.length ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">${subAlerts.expiring.length} Expiring ≤30d</span>` : ''}
                 </div>
@@ -1589,6 +1773,13 @@
                 Full Report
               </button>
               ${isAdminUser && p.id ? `
+                ${isPortalSuspended(p)
+                  ? `<button type="button" onclick="adminSetPortalStatus('${p.id}', 'active')"
+                      class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Activate</button>`
+                  : `<button type="button" onclick="adminSetPortalStatus('${p.id}', 'suspended')"
+                      class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold">Suspend</button>`}
+              ` : ''}
+              ${isAdminUser && p.id ? `
                 <button type="button" onclick="adminDeletePortal('${p.id}')"
                   class="px-2.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold">
                   Delete
@@ -1601,6 +1792,7 @@
     }
 
     function selectCompanyAndShowEmployees(id) {
+      empCompanyFilter = id || 'all';
       if (id) {
         const found = allPortals.find(p => p.id === id);
         if (found) {
@@ -1620,7 +1812,16 @@
       const statusFilter = document.getElementById('emp-status-filter')?.value || 'all';
 
       // Gather employees from activePortal (or across allPortals if admin wants global search)
-      const portalsToScan = isAdminUser && !activePortal?.id ? allPortals : [activePortal];
+      // use the live (possibly unsaved) copy for the company being edited
+      const scope = getScopePortals().map(x => (activePortal && x.id === activePortal.id) ? activePortal : x);
+      const companySel = document.getElementById('emp-company-filter');
+      if (companySel) {
+        if (empCompanyFilter !== 'all' && !scope.some(x => x.id === empCompanyFilter)) empCompanyFilter = 'all';
+        companySel.innerHTML = `<option value="all">All Companies (${scope.length})</option>` +
+          scope.map(x => `<option value="${esc(x.id)}">${esc(x.company_name || 'Untitled Company')}</option>`).join('');
+        companySel.value = empCompanyFilter;
+      }
+      const portalsToScan = empCompanyFilter === 'all' ? scope : scope.filter(x => x.id === empCompanyFilter);
       const records = [];
 
       portalsToScan.forEach(p => {
@@ -1850,6 +2051,15 @@
         "(v) => updateCompanyDocDate('computer_card_expiry', v)",
         false
       );
+      const vt = document.getElementById('comp-valid-till-field');
+      if (vt) {
+        vt.innerHTML = renderDMYDateControl(
+          'Portal Subscription Valid Till (DD/MM/YYYY)',
+          p.subscription_valid_till,
+          "(v) => updateCompanyDocDate('subscription_valid_till', v)",
+          false
+        );
+      }
     }
 
     function renderProTrackBrandLogos() {
@@ -1979,14 +2189,16 @@
         roleTag.textContent = '● Company User';
         adminBox.classList.add('hidden');
         adminBox.classList.remove('grid');
-        sidebarAddBtn.classList.add('hidden');
-        sidebarAddBtn.classList.remove('flex');
-        headerAddBtn.classList.add('hidden');
-        headerAddBtn.classList.remove('inline-flex');
-        navCompLabel.textContent = 'My Company';
+        sidebarAddBtn.classList.remove('hidden');
+        sidebarAddBtn.classList.add('flex');
+        headerAddBtn.classList.remove('hidden');
+        headerAddBtn.classList.add('inline-flex');
+        navCompLabel.textContent = 'My Companies';
       }
 
       await loadPortals();
+      if (enforceSuspension()) return;
+      document.getElementById('suspended-view').classList.add('hidden');
       setSidebarView('dashboard');
     }
 
@@ -2050,7 +2262,7 @@
         refreshExecutiveDashboard();
       } else if (viewName === 'companies') {
         vDash.classList.remove('hidden');
-        titleEl.textContent = isAdminUser ? 'All Registered Companies' : 'My Company Profile';
+        titleEl.textContent = isAdminUser ? 'All Registered Companies' : 'My Companies';
         subEl.textContent = 'Company registration details, corporate documents & report';
         mobTitle.textContent = 'Company';
         refreshExecutiveDashboard();
@@ -2063,7 +2275,7 @@
         renderEmployeeSearchDirectory();
       } else if (viewName === 'expiring' || viewName === 'expired') {
         vFiltered.classList.remove('hidden');
-        const scopePortals = isAdminUser ? allPortals : [activePortal];
+        const scopePortals = getScopePortals();
         const alertsObj = collectAllAlertsFromPortals(scopePortals);
         const rows = viewName === 'expiring' ? alertsObj.expiring : alertsObj.expired;
 
@@ -2111,43 +2323,42 @@
           if (fresh) activePortal = Object.assign(emptyPortal(), deepCopy(fresh));
         }
       } else {
-        let mine = allPortals.find(p => p.owner_user_id === currentUser.id)
-          || allPortals.find(p => (p.assigned_email || '').toLowerCase() === currentUser.email.toLowerCase());
-
-        if (mine && !mine.owner_user_id) {
+        // link every company that was assigned to this e-mail but has no owner yet
+        const uid = currentUser.id;
+        const mail = (currentUser.email || '').toLowerCase();
+        const unlinked = allPortals.filter(p => !p.owner_user_id && (p.assigned_email || '').toLowerCase() === mail);
+        for (const up of unlinked) {
           const { data: updated } = await db
             .from('company_portals')
-            .update({ owner_user_id: currentUser.id })
-            .eq('id', mine.id)
+            .update({ owner_user_id: uid })
+            .eq('id', up.id)
             .select()
             .single();
-          if (updated) mine = updated;
+          if (updated) {
+            const i = allPortals.findIndex(x => x.id === up.id);
+            if (i >= 0) allPortals[i] = updated;
+          }
         }
 
-        if (!mine) {
-          const { data: created } = await db
-            .from('company_portals')
-            .insert([{
-              owner_user_id: currentUser.id,
-              assigned_email: currentUser.email,
-              company_name: ''
-            }])
-            .select()
-            .single();
-          mine = created || emptyPortal(currentUser.email, currentUser.id);
-        }
-
-        activePortal = Object.assign(emptyPortal(), deepCopy(mine));
+        const mine = getScopePortals();
+        const current = (activePortal && activePortal.id) ? mine.find(x => x.id === activePortal.id) : null;
+        const pick = current || mine[0];
+        activePortal = pick
+          ? Object.assign(emptyPortal(), deepCopy(pick))
+          : emptyPortal(currentUser.email, currentUser.id);
         if (!Array.isArray(activePortal.employees)) activePortal.employees = [];
       }
 
+      if (enforceSuspension()) return;
       refreshExecutiveDashboard();
     }
 
     function createNewCompanySlot() {
-      activePortal = emptyPortal('', null);
+      activePortal = isAdminUser ? emptyPortal('', null) : emptyPortal(currentUser.email, currentUser.id);
       setSidebarView('editor');
-      toast('Enter company details, logo & assign user email, then click Save.', 'info');
+      toast(isAdminUser
+        ? 'Enter company details, logo & assign user email, then click Save.'
+        : 'Enter the new company details & upload its logo, then click Save.', 'info');
     }
 
     function openPortalInEditor(id) {
@@ -2258,6 +2469,8 @@
       document.getElementById('comp-other').value = p.other_info || '';
       document.getElementById('comp-assigned-email').value = p.assigned_email || '';
       document.getElementById('comp-owner-uid').value = p.owner_user_id || '';
+      document.getElementById('comp-account-status').value = (p.account_status === 'suspended') ? 'suspended' : 'active';
+      document.getElementById('comp-suspension-reason').value = p.suspension_reason || '';
       document.getElementById('assigned-user-badge').textContent = `User: ${p.assigned_email || (currentUser && currentUser.email) || ''}`;
 
       renderCompanyLogoPreview(p.logo_url || '', p.company_name || '');
@@ -2529,6 +2742,9 @@
         payload.assigned_email = document.getElementById('comp-assigned-email').value.trim() || null;
         const uidVal = document.getElementById('comp-owner-uid').value.trim();
         if (uidVal) payload.owner_user_id = uidVal;
+        payload.account_status = document.getElementById('comp-account-status').value === 'suspended' ? 'suspended' : 'active';
+        payload.suspension_reason = document.getElementById('comp-suspension-reason').value.trim() || null;
+        payload.subscription_valid_till = activePortal.subscription_valid_till || null;
       } else {
         payload.owner_user_id = currentUser.id;
         payload.assigned_email = activePortal.assigned_email || currentUser.email;
