@@ -26,6 +26,39 @@
   </script>
 
   <style>
+    @keyframes fadeSlideUp {
+      0% { opacity: 0; transform: translateY(14px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes modalPop {
+      0% { opacity: 0; transform: scale(0.96) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes subtleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+    .anim-up {
+      animation: fadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .anim-d1 { animation-delay: 0.05s; }
+    .anim-d2 { animation-delay: 0.11s; }
+    .anim-d3 { animation-delay: 0.17s; }
+    .anim-d4 { animation-delay: 0.23s; }
+    .anim-modal {
+      animation: modalPop 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .kpi-card {
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .kpi-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.10);
+    }
+    .brand-pulse {
+      animation: subtleFloat 3.6s ease-in-out infinite;
+    }
+
     @media print {
       body { background: #ffffff !important; }
       body > *:not(#print-sheet-modal) { display: none !important; }
@@ -34,11 +67,13 @@
         display: block !important;
         background: #ffffff !important;
         padding: 0 !important;
+        overflow: visible !important;
       }
       #print-sheet-content {
         box-shadow: none !important;
         border: none !important;
         max-width: 100% !important;
+        border-radius: 0 !important;
       }
       .no-print { display: none !important; }
     }
@@ -51,9 +86,9 @@
 
   <!-- LOGIN SCREEN -->
   <div id="login-view" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-navy-950 via-navy-900 to-slate-900 p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden border border-slate-200">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden border border-slate-200 anim-modal">
       <div class="bg-navy-900 px-8 py-8 text-center">
-        <div id="login-protrack-logo" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-protrack-600 to-protrack-800 text-white font-extrabold text-xl flex items-center justify-center mx-auto mb-3 shadow-lg overflow-hidden">
+        <div id="login-protrack-logo" class="brand-pulse w-16 h-16 rounded-2xl bg-gradient-to-br from-protrack-600 to-protrack-800 text-white font-extrabold text-xl flex items-center justify-center mx-auto mb-3 shadow-lg overflow-hidden">
           PT
         </div>
         <h1 class="text-2xl font-extrabold text-white tracking-tight">ProTrack</h1>
@@ -63,7 +98,7 @@
       <form id="login-form" class="p-8 space-y-4">
         <div>
           <label class="block text-xs font-semibold text-slate-700 uppercase mb-1.5">Email / User ID</label>
-          <input type="email" id="login-email" required placeholder="protrack1313@gmail.com"
+          <input type="email" id="login-email" required placeholder="user@company.com"
             class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-protrack-700" />
         </div>
         <div>
@@ -133,9 +168,19 @@
             class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-300 hover:bg-navy-900 hover:text-white">
             <span class="flex items-center gap-2.5">
               <i data-lucide="building-2" class="w-4 h-4"></i>
-              <span id="nav-companies-label">All Companies</span>
+              <span id="nav-companies-label">My Company</span>
             </span>
             <span id="badge-nav-companies" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
+          </button>
+
+          <!-- DEDICATED EMPLOYEES SEARCH & DIRECTORY TAB -->
+          <button type="button" id="nav-employees" onclick="setSidebarView('employees')"
+            class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-300 hover:bg-navy-900 hover:text-white">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="users" class="w-4 h-4 text-sky-400"></i>
+              <span>Employees Directory</span>
+            </span>
+            <span id="badge-nav-employees" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300">0</span>
           </button>
 
           <button type="button" id="nav-expiring" onclick="setSidebarView('expiring')"
@@ -159,15 +204,15 @@
           <button type="button" id="nav-editor" onclick="setSidebarView('editor')"
             class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-300 hover:bg-navy-900 hover:text-white">
             <span class="flex items-center gap-2.5">
-              <i data-lucide="file-edit" class="w-4 h-4 text-sky-400"></i>
-              <span>Company &amp; Employees</span>
+              <i data-lucide="file-edit" class="w-4 h-4 text-emerald-400"></i>
+              <span>Edit / Upload Docs</span>
             </span>
           </button>
         </div>
 
         <!-- SYSTEM & ACTIONS -->
         <div class="p-4 pt-2 space-y-2 border-t border-slate-800/80">
-          <p class="px-3 text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1">Actions</p>
+          <p class="px-3 text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1">Reports &amp; Actions</p>
 
           <button type="button" id="sidebar-add-company-btn" onclick="createNewCompanySlot()"
             class="hidden w-full items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-protrack-700 hover:bg-protrack-800 text-white text-xs font-semibold transition shadow-xs">
@@ -176,9 +221,9 @@
           </button>
 
           <button type="button" onclick="openPrintSheet()"
-            class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-navy-900 hover:text-white transition">
-            <i data-lucide="printer" class="w-4 h-4"></i>
-            <span>Print / Save PDF</span>
+            class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-navy-900 text-sky-300 hover:bg-navy-800 hover:text-white transition border border-slate-800">
+            <i data-lucide="file-text" class="w-4 h-4"></i>
+            <span>Full Company Report / PDF</span>
           </button>
         </div>
       </div>
@@ -205,12 +250,17 @@
         <div>
           <div class="flex items-center gap-2">
             <h2 id="exec-page-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Executive Dashboard</h2>
-            <span id="role-pill" class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-100 text-protrack-800">ADMIN</span>
+            <span id="role-pill" class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-100 text-protrack-800">USER</span>
           </div>
           <p id="exec-page-subtitle" class="text-xs text-slate-500 mt-0.5">Real-time company expiry alerts, registrations &amp; employee vault</p>
         </div>
 
         <div class="flex items-center gap-2.5">
+          <button type="button" onclick="openPrintSheet()"
+            class="px-3.5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs transition">
+            <i data-lucide="file-check-2" class="w-4 h-4 text-sky-400"></i>
+            <span>Full Report / PDF</span>
+          </button>
           <button type="button" onclick="refreshAllData()" title="Refresh Data"
             class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
             <i data-lucide="refresh-cw" class="w-4 h-4"></i>
@@ -228,55 +278,57 @@
 
         <!-- VIEW 1: EXECUTIVE DASHBOARD & ALERTS -->
         <section id="view-dashboard" class="space-y-6">
-          <!-- 4 KPI CARDS -->
+          <!-- 4 ANIMATED KPI CARDS -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs flex items-start justify-between">
+            <div onclick="setSidebarView('companies')" class="cursor-pointer kpi-card anim-up anim-d1 bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs flex items-start justify-between">
               <div>
                 <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Companies</p>
                 <p id="kpi-total-companies" class="text-3xl font-extrabold text-slate-900 mt-1.5">0</p>
                 <p class="text-[11px] text-slate-500 mt-1">Active profiles in vault</p>
               </div>
-              <div class="w-10 h-10 rounded-xl bg-slate-100 text-navy-900 flex items-center justify-center">
+              <div class="w-11 h-11 rounded-2xl bg-slate-100 text-navy-900 flex items-center justify-center">
                 <i data-lucide="building-2" class="w-5 h-5"></i>
               </div>
             </div>
 
-            <div class="bg-white rounded-2xl border border-amber-200 p-5 shadow-2xs flex items-start justify-between">
+            <div onclick="setSidebarView('expiring')" class="cursor-pointer kpi-card anim-up anim-d2 bg-white rounded-2xl border border-amber-200 p-5 shadow-2xs flex items-start justify-between">
               <div>
                 <p class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Expiring ≤ 30 Days</p>
                 <p id="kpi-expiring-30" class="text-3xl font-extrabold text-amber-600 mt-1.5">0</p>
                 <p class="text-[11px] text-amber-700 mt-1">Renewal alerts due soon</p>
               </div>
-              <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+              <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center relative">
+                <span id="pulse-expiring" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-amber-500 animate-ping"></span>
                 <i data-lucide="clock" class="w-5 h-5"></i>
               </div>
             </div>
 
-            <div class="bg-white rounded-2xl border border-red-200 p-5 shadow-2xs flex items-start justify-between">
+            <div onclick="setSidebarView('expired')" class="cursor-pointer kpi-card anim-up anim-d3 bg-white rounded-2xl border border-red-200 p-5 shadow-2xs flex items-start justify-between">
               <div>
                 <p class="text-[11px] font-bold uppercase tracking-wider text-red-700">Expired Documents</p>
                 <p id="kpi-expired-docs" class="text-3xl font-extrabold text-red-600 mt-1.5">0</p>
                 <p class="text-[11px] text-red-600 mt-1">Immediate renewal needed</p>
               </div>
-              <div class="w-10 h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center">
+              <div class="w-11 h-11 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center relative">
+                <span id="pulse-expired" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-red-500 animate-ping"></span>
                 <i data-lucide="alert-octagon" class="w-5 h-5"></i>
               </div>
             </div>
 
-            <div class="bg-white rounded-2xl border border-sky-200 p-5 shadow-2xs flex items-start justify-between">
+            <div onclick="setSidebarView('employees')" class="cursor-pointer kpi-card anim-up anim-d4 bg-white rounded-2xl border border-sky-200 p-5 shadow-2xs flex items-start justify-between">
               <div>
                 <p class="text-[11px] font-bold uppercase tracking-wider text-protrack-700">Total Employees</p>
                 <p id="kpi-total-employees" class="text-3xl font-extrabold text-protrack-800 mt-1.5">0</p>
-                <p class="text-[11px] text-slate-500 mt-1">QID, Passport &amp; Agreement</p>
+                <p class="text-[11px] text-slate-500 mt-1">Click to search staff →</p>
               </div>
-              <div class="w-10 h-10 rounded-xl bg-sky-100 text-protrack-700 flex items-center justify-center">
+              <div class="w-11 h-11 rounded-2xl bg-sky-100 text-protrack-700 flex items-center justify-center">
                 <i data-lucide="users" class="w-5 h-5"></i>
               </div>
             </div>
           </div>
 
           <!-- 2 ALERT PANELS: EXPIRING SOON & EXPIRED -->
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 anim-up anim-d2">
             <!-- Expiring Soon -->
             <div class="bg-white rounded-2xl border border-amber-200 p-5 shadow-2xs space-y-3">
               <div class="flex items-center justify-between border-b border-amber-100 pb-3">
@@ -312,12 +364,69 @@
             </div>
           </div>
 
+          <!-- EXECUTIVE COMPANY REPORT SNAPSHOT + QUICK DIRECTORY -->
+          <div id="company-snapshot-card" class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs anim-up anim-d3">
+            <!-- Dark Navy Header Bar matching Full Report style -->
+            <div class="bg-navy-900 px-6 py-4 flex flex-wrap items-center justify-between gap-3 text-white">
+              <div class="flex items-center gap-3">
+                <div id="snap-company-logo" class="w-11 h-11 rounded-xl bg-white text-navy-900 font-bold text-xs flex items-center justify-center overflow-hidden shrink-0">
+                  PT
+                </div>
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-widest text-sky-400">Company Summary &amp; Documents</span>
+                  <h3 id="snap-company-title" class="text-base sm:text-lg font-extrabold tracking-tight">Company Profile</h3>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="setSidebarView('employees')"
+                  class="px-3.5 py-2 rounded-xl bg-navy-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold inline-flex items-center gap-1.5 border border-slate-700 transition">
+                  <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                  <span>Search Employees</span>
+                </button>
+                <button type="button" onclick="setSidebarView('editor')"
+                  class="px-3.5 py-2 rounded-xl bg-navy-800 hover:bg-slate-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 border border-slate-700 transition">
+                  <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                  <span>Edit / Upload Docs</span>
+                </button>
+                <button type="button" onclick="openPrintSheet()"
+                  class="px-3.5 py-2 rounded-xl bg-protrack-700 hover:bg-protrack-600 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs transition">
+                  <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                  <span>Full Report / PDF</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 5 Info Metric Tiles -->
+            <div class="p-6 space-y-5">
+              <div id="snap-info-tiles" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
+
+              <!-- Corporate Documents Table -->
+              <div>
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2.5">Corporate Documents &amp; Vault Files</h4>
+                <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                  <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px] font-bold">
+                        <th class="py-2.5 px-4">Document</th>
+                        <th class="py-2.5 px-4">Ref / No.</th>
+                        <th class="py-2.5 px-4">Expiry Date</th>
+                        <th class="py-2.5 px-4">Status</th>
+                        <th class="py-2.5 px-4 text-right">File</th>
+                      </tr>
+                    </thead>
+                    <tbody id="snap-corp-docs-tbody" class="divide-y divide-slate-100"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <!-- QUICK COMPANY DIRECTORY & VAULT ACCESS -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4 anim-up anim-d4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 class="text-base font-bold text-slate-900">Quick Company Report &amp; Vault Access</h3>
-                <p class="text-xs text-slate-500">Select any company to view/edit details, employees, attachments &amp; print report</p>
+                <p class="text-xs text-slate-500">Select any company to view full report, search employees, attachments &amp; print PDF</p>
               </div>
               <div class="flex items-center gap-2">
                 <input type="text" id="company-search-input" oninput="renderCompanyDirectory()" placeholder="Search company, CR, email..."
@@ -329,8 +438,54 @@
           </div>
         </section>
 
-        <!-- VIEW 2: FILTERED ALERTS VIEW (EXPIRING / EXPIRED) -->
-        <section id="view-filtered-alerts" class="hidden space-y-4">
+        <!-- VIEW 2: DEDICATED EMPLOYEES SEARCH, FILTER & INDIVIDUAL REPORT TAB -->
+        <section id="view-employees" class="hidden space-y-5 anim-up">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+              <div>
+                <h3 class="text-lg font-extrabold text-slate-900">Employees Directory &amp; Document Vault</h3>
+                <p class="text-xs text-slate-500">Search any employee by Name, QID, Passport, or Agreement to view details, download PDFs &amp; print</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="setSidebarView('editor')"
+                  class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                  <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                  <span>+ Add / Edit Employees</span>
+                </button>
+                <button type="button" onclick="openPrintSheet()"
+                  class="px-3.5 py-2 rounded-xl bg-protrack-700 hover:bg-protrack-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                  <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                  <span>Print All Employees</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Search + Status Filter Controls -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div class="md:col-span-2 relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+                <input type="text" id="emp-directory-search" oninput="renderEmployeeSearchDirectory()"
+                  placeholder="Type Employee Name, QID No., Passport No., or Agreement No...."
+                  class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-protrack-700 focus:bg-white transition" />
+              </div>
+              <div>
+                <select id="emp-status-filter" onchange="renderEmployeeSearchDirectory()"
+                  class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-protrack-700">
+                  <option value="all">All Employees (Show Everyone)</option>
+                  <option value="warning">Expiring Within 30 Days</option>
+                  <option value="expired">Expired Documents Only</option>
+                  <option value="valid">All Documents Valid</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Search Results Grid -->
+            <div id="emp-search-results-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: FILTERED ALERTS VIEW (EXPIRING / EXPIRED) -->
+        <section id="view-filtered-alerts" class="hidden space-y-4 anim-up">
           <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
@@ -345,8 +500,8 @@
           </div>
         </section>
 
-        <!-- VIEW 3: COMPANY & EMPLOYEES EDITOR -->
-        <section id="view-editor" class="hidden space-y-6">
+        <!-- VIEW 4: COMPANY & EMPLOYEES EDITOR -->
+        <section id="view-editor" class="hidden space-y-6 anim-up">
 
           <!-- COMPANY INFORMATION & DOCUMENTS -->
           <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-5">
@@ -386,8 +541,8 @@
                   class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-protrack-700" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Other</label>
-                <input type="text" id="comp-other" placeholder="Other details"
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Other / Contact Info</label>
+                <input type="text" id="comp-other" placeholder="Phone, Email or Notes"
                   oninput="if(activePortal) activePortal.other_info = this.value"
                   class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-protrack-700" />
               </div>
@@ -501,17 +656,83 @@
     </div>
   </div>
 
-  <!-- PRINT / PDF VIEW MODAL -->
-  <div id="print-sheet-modal" class="fixed inset-0 bg-slate-950/75 z-50 hidden overflow-y-auto p-4 sm:p-8">
-    <div id="print-sheet-content" class="bg-white rounded-2xl max-w-5xl mx-auto p-6 sm:p-8 shadow-2xl space-y-6">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-4 no-print">
-        <h3 class="font-bold text-base text-slate-900">ProTrack Printable Company &amp; Employee Summary</h3>
-        <div class="flex gap-2">
-          <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-protrack-700 text-white text-xs font-semibold">Print / Save PDF</button>
-          <button type="button" onclick="closePrintSheet()" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Close</button>
+  <!-- INDIVIDUAL EMPLOYEE DETAILS & PRINT MODAL -->
+  <div id="employee-detail-modal" class="fixed inset-0 bg-slate-950/75 z-50 hidden overflow-y-auto p-4 sm:p-8">
+    <div class="bg-white rounded-2xl max-w-3xl mx-auto overflow-hidden shadow-2xl anim-modal">
+      <div class="bg-navy-900 px-6 py-4 flex items-center justify-between text-white">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-sky-400">Employee Document Dossier</span>
+          <h3 id="emp-modal-title" class="text-lg font-extrabold">Employee Details</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="emp-modal-print-btn"
+            class="px-3.5 py-2 rounded-xl bg-protrack-700 hover:bg-protrack-600 text-white text-xs font-semibold inline-flex items-center gap-1.5">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+            <span>Print / Save PDF</span>
+          </button>
+          <button type="button" onclick="closeEmployeeDetailModal()"
+            class="p-2 rounded-xl bg-navy-800 hover:bg-slate-700 text-slate-300">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
         </div>
       </div>
-      <div id="print-sheet-body" class="space-y-6 text-xs"></div>
+      <div id="emp-modal-body" class="p-6 space-y-5 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- EXECUTIVE FULL REPORT & PRINT / PDF VIEW MODAL (SCREENSHOT 2 INSPIRED) -->
+  <div id="print-sheet-modal" class="fixed inset-0 bg-slate-950/75 z-50 hidden overflow-y-auto p-4 sm:p-8">
+    <div id="print-sheet-content" class="bg-white rounded-2xl max-w-5xl mx-auto overflow-hidden shadow-2xl anim-modal">
+      <!-- Dark Navy Executive Header -->
+      <div class="bg-navy-900 px-6 py-4 flex flex-wrap items-center justify-between gap-3 text-white no-print">
+        <div>
+          <h3 id="report-modal-heading" class="font-extrabold text-base sm:text-lg tracking-tight">Full Report — ProTrack</h3>
+          <p class="text-[11px] text-slate-400">Select sections below to view, download documents, or print as PDF</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closePrintSheet(); setSidebarView('editor');"
+            class="px-3.5 py-2 rounded-xl bg-navy-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 border border-slate-700">
+            <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+            <span>Edit / Upload Docs</span>
+          </button>
+          <button type="button" onclick="window.print()"
+            class="px-4 py-2 rounded-xl bg-protrack-700 hover:bg-protrack-600 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+            <span>View / Download PDF</span>
+          </button>
+          <button type="button" onclick="closePrintSheet()"
+            class="p-2 rounded-xl bg-navy-800 hover:bg-slate-700 text-slate-300">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Section Filter Toggles (Hidden during Print) -->
+      <div class="bg-slate-50 border-b border-slate-200 px-6 py-3.5 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Select What To Include In Report / PDF:</span>
+          <div class="space-x-3 text-[11px] font-bold text-protrack-700">
+            <button type="button" onclick="toggleAllReportSections(true)" class="hover:underline">Select All</button>
+            <button type="button" onclick="toggleAllReportSections(false)" class="hover:underline text-slate-500">Clear All</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3.5 py-2 cursor-pointer text-xs font-semibold text-slate-800">
+            <input type="checkbox" id="rpt-chk-company" checked onchange="renderPrintSheetBody()" class="rounded text-protrack-700" />
+            <span>Company &amp; Contact Info</span>
+          </label>
+          <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3.5 py-2 cursor-pointer text-xs font-semibold text-slate-800">
+            <input type="checkbox" id="rpt-chk-docs" checked onchange="renderPrintSheetBody()" class="rounded text-protrack-700" />
+            <span>Corporate Documents</span>
+          </label>
+          <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3.5 py-2 cursor-pointer text-xs font-semibold text-slate-800">
+            <input type="checkbox" id="rpt-chk-employees" checked onchange="renderPrintSheetBody()" class="rounded text-protrack-700" />
+            <span>Employees (QID / Passport)</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="print-sheet-body" class="p-6 sm:p-8 space-y-6 text-xs"></div>
     </div>
   </div>
 
@@ -537,6 +758,7 @@
     let allPortals = [];
     let activePortal = emptyPortal();
     let currentSidebarView = 'dashboard';
+    let singleEmployeePrintIndex = null;
 
     function deepCopy(obj) {
       return JSON.parse(JSON.stringify(obj));
@@ -759,17 +981,39 @@
       return { expiring, expired, totalEmployees };
     }
 
+    function animateCounter(elId, targetVal) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const start = parseInt(el.textContent, 10) || 0;
+      if (start === targetVal) {
+        el.textContent = targetVal;
+        return;
+      }
+      const duration = 380;
+      const startTime = performance.now();
+      function step(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+        el.textContent = Math.round(start + (targetVal - start) * progress);
+        if (progress < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
     function refreshExecutiveDashboard() {
       const scopePortals = isAdminUser ? allPortals : (activePortal ? [activePortal] : []);
       const { expiring, expired, totalEmployees } = collectAllAlertsFromPortals(scopePortals);
 
-      document.getElementById('kpi-total-companies').textContent = scopePortals.length;
-      document.getElementById('kpi-expiring-30').textContent = expiring.length;
-      document.getElementById('kpi-expired-docs').textContent = expired.length;
-      document.getElementById('kpi-total-employees').textContent = totalEmployees;
+      animateCounter('kpi-total-companies', scopePortals.length);
+      animateCounter('kpi-expiring-30', expiring.length);
+      animateCounter('kpi-expired-docs', expired.length);
+      animateCounter('kpi-total-employees', totalEmployees);
+
+      document.getElementById('pulse-expiring')?.classList.toggle('hidden', expiring.length === 0);
+      document.getElementById('pulse-expired')?.classList.toggle('hidden', expired.length === 0);
 
       document.getElementById('badge-nav-alerts').textContent = expiring.length + expired.length;
       document.getElementById('badge-nav-companies').textContent = scopePortals.length;
+      document.getElementById('badge-nav-employees').textContent = totalEmployees;
       document.getElementById('badge-nav-expiring').textContent = expiring.length;
       document.getElementById('badge-nav-expired').textContent = expired.length;
 
@@ -783,12 +1027,65 @@
         ? expired.slice(0, 6).map(a => renderAlertRow(a, 'red')).join('')
         : `<p class="text-xs text-slate-400 py-6 text-center">No expired documents found.</p>`;
 
+      renderCompanySnapshotCard();
       renderCompanyDirectory();
 
       const p = activePortal || emptyPortal();
       document.getElementById('badge-cr-expiry').innerHTML = getExpiryStatus(p.cr_expiry).badgeHtml;
       document.getElementById('badge-baladiya-expiry').innerHTML = getExpiryStatus(p.baladiya_expiry).badgeHtml;
       document.getElementById('badge-cc-expiry').innerHTML = getExpiryStatus(p.computer_card_expiry).badgeHtml;
+    }
+
+    function renderCompanySnapshotCard() {
+      const p = activePortal || emptyPortal();
+      const logoBox = document.getElementById('snap-company-logo');
+      if (logoBox) {
+        logoBox.innerHTML = p.logo_url
+          ? `<img src="${esc(p.logo_url)}" alt="Logo" class="w-full h-full object-contain bg-white p-1" />`
+          : 'PT';
+      }
+      document.getElementById('snap-company-title').textContent = p.company_name || 'Company Profile';
+
+      const tiles = [
+        { label: 'Company Name', val: p.company_name || '—' },
+        { label: 'CR Number', val: p.cr_number || '—' },
+        { label: 'Baladiya Number', val: p.baladiya_number || '—' },
+        { label: 'Computer Card', val: p.computer_card_number || '—' },
+        { label: 'Tax / Contact', val: [p.tax_number, p.other_info].filter(Boolean).join(' • ') || p.assigned_email || '—' }
+      ];
+
+      document.getElementById('snap-info-tiles').innerHTML = tiles.map(t => `
+        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${esc(t.label)}</p>
+          <p class="text-xs sm:text-sm font-extrabold text-slate-900 mt-1 truncate" title="${esc(t.val)}">${esc(t.val)}</p>
+        </div>
+      `).join('');
+
+      const corpRows = [
+        { name: 'CR (Commercial Registration)', no: p.cr_number, exp: p.cr_expiry, url: p.cr_file_url, fileName: p.cr_file_name || 'CR_Document' },
+        { name: 'Baladiya License', no: p.baladiya_number, exp: p.baladiya_expiry, url: p.baladiya_file_url, fileName: p.baladiya_file_name || 'Baladiya_Document' },
+        { name: 'Computer Card (Establishment)', no: p.computer_card_number, exp: p.computer_card_expiry, url: p.computer_card_file_url, fileName: p.computer_card_file_name || 'Computer_Card' },
+        { name: 'Tax Card', no: p.tax_number, exp: '', url: '', fileName: '' }
+      ];
+
+      document.getElementById('snap-corp-docs-tbody').innerHTML = corpRows.map(r => {
+        const st = getExpiryStatus(r.exp);
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-3 px-4 font-bold text-slate-900">${esc(r.name)}</td>
+            <td class="py-3 px-4 font-semibold text-slate-700">${esc(r.no || '—')}</td>
+            <td class="py-3 px-4 text-slate-600">${esc(isoToDMY(r.exp) || '—')}</td>
+            <td class="py-3 px-4">${st.badgeHtml}</td>
+            <td class="py-3 px-4 text-right space-x-2">
+              ${r.url ? `
+                <a href="${r.url}" target="_blank" class="text-protrack-700 font-bold hover:underline">Open File</a>
+                <span class="text-slate-300">|</span>
+                <a href="${r.url}" download="${esc(r.fileName)}" class="text-emerald-700 font-bold hover:underline">Download</a>
+              ` : `<span class="text-slate-400">None</span>`}
+            </td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function renderAlertRow(a, tone) {
@@ -832,7 +1129,7 @@
       });
 
       if (!list.length) {
-        box.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">No matching company profiles found. Click "+ Add Company" to create one.</div>`;
+        box.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">No matching company profiles found.</div>`;
         return;
       }
 
@@ -860,13 +1157,17 @@
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="selectCompanyAndShowEmployees('${p.id || ''}')"
+                class="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-protrack-800 text-xs font-semibold">
+                Employees (${empCount})
+              </button>
               <button type="button" onclick="openPortalInEditor('${p.id || ''}')"
                 class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold">
                 Open / Edit
               </button>
               <button type="button" onclick="openPortalPrintById('${p.id || ''}')"
                 class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">
-                Report
+                Full Report
               </button>
               ${isAdminUser && p.id ? `
                 <button type="button" onclick="adminDeletePortal('${p.id}')"
@@ -878,6 +1179,217 @@
           </div>
         `;
       }).join('');
+    }
+
+    function selectCompanyAndShowEmployees(id) {
+      if (id) {
+        const found = allPortals.find(p => p.id === id);
+        if (found) {
+          activePortal = Object.assign(emptyPortal(), deepCopy(found));
+          if (!Array.isArray(activePortal.employees)) activePortal.employees = [];
+        }
+      }
+      setSidebarView('employees');
+    }
+
+    // EMPLOYEE DIRECTORY SEARCH & INDIVIDUAL VIEW
+    function renderEmployeeSearchDirectory() {
+      const grid = document.getElementById('emp-search-results-grid');
+      if (!grid) return;
+
+      const query = (document.getElementById('emp-directory-search')?.value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('emp-status-filter')?.value || 'all';
+
+      // Gather employees from activePortal (or across allPortals if admin wants global search)
+      const portalsToScan = isAdminUser && !activePortal?.id ? allPortals : [activePortal];
+      const records = [];
+
+      portalsToScan.forEach(p => {
+        if (!p) return;
+        (p.employees || []).forEach((emp, empIdx) => {
+          records.push({ portal: p, emp, empIdx });
+        });
+      });
+
+      const filtered = records.filter(({ emp, portal }) => {
+        const qidSt = getExpiryStatus(emp.qid_expiry).state;
+        const passSt = getExpiryStatus(emp.passport_expiry).state;
+        const agrSt = getExpiryStatus(emp.agreement_expiry).state;
+        const states = [qidSt, passSt, agrSt];
+
+        if (statusFilter === 'expired' && !states.includes('expired')) return false;
+        if (statusFilter === 'warning' && !states.includes('warning')) return false;
+        if (statusFilter === 'valid' && (states.includes('expired') || states.includes('warning'))) return false;
+
+        if (!query) return true;
+        return (
+          (emp.name || '').toLowerCase().includes(query) ||
+          (emp.qid_number || '').toLowerCase().includes(query) ||
+          (emp.passport_number || '').toLowerCase().includes(query) ||
+          (emp.agreement_number || '').toLowerCase().includes(query) ||
+          (portal.company_name || '').toLowerCase().includes(query)
+        );
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="col-span-full p-10 text-center border border-dashed border-slate-200 rounded-2xl text-xs text-slate-400">
+            No employee matched your search or filter. Try another name, QID, or Passport number.
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(({ portal, emp, empIdx }) => {
+        const qidSt = getExpiryStatus(emp.qid_expiry);
+        const passSt = getExpiryStatus(emp.passport_expiry);
+        const agrSt = getExpiryStatus(emp.agreement_expiry);
+
+        return `
+          <div class="kpi-card rounded-2xl border border-slate-200 bg-slate-50/60 p-5 space-y-3.5">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-extrabold text-slate-900">${esc(emp.name || `Employee #${empIdx + 1}`)}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-protrack-800">${esc(portal.company_name || 'Company')}</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-0.5">Joining Date: <strong>${esc(isoToDMY(emp.joining_date) || '—')}</strong></p>
+              </div>
+              <button type="button" onclick="openEmployeeDetailModal('${portal.id || ''}', ${empIdx})"
+                class="px-3 py-1.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold shrink-0 transition">
+                View &amp; Print
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+              <div class="bg-white rounded-xl border border-slate-200 p-2.5">
+                <div class="flex items-center justify-between gap-1 mb-1">
+                  <span class="font-bold text-slate-500 uppercase text-[10px]">QID</span>
+                  ${qidSt.badgeHtml}
+                </div>
+                <p class="font-extrabold text-slate-900">${esc(emp.qid_number || '—')}</p>
+                <p class="text-[10px] text-slate-500">Exp: ${esc(isoToDMY(emp.qid_expiry) || '—')}</p>
+              </div>
+
+              <div class="bg-white rounded-xl border border-slate-200 p-2.5">
+                <div class="flex items-center justify-between gap-1 mb-1">
+                  <span class="font-bold text-slate-500 uppercase text-[10px]">Passport</span>
+                  ${passSt.badgeHtml}
+                </div>
+                <p class="font-extrabold text-slate-900">${esc(emp.passport_number || '—')}</p>
+                <p class="text-[10px] text-slate-500">Exp: ${esc(isoToDMY(emp.passport_expiry) || '—')}</p>
+              </div>
+
+              <div class="bg-white rounded-xl border border-slate-200 p-2.5">
+                <div class="flex items-center justify-between gap-1 mb-1">
+                  <span class="font-bold text-slate-500 uppercase text-[10px]">Agreement</span>
+                  ${agrSt.badgeHtml}
+                </div>
+                <p class="font-extrabold text-slate-900">${esc(emp.agreement_number || '—')}</p>
+                <p class="text-[10px] text-slate-500">Exp: ${esc(isoToDMY(emp.agreement_expiry) || '—')}</p>
+              </div>
+            </div>
+
+            <!-- Direct Document Download & View Links -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/80 text-[11px]">
+              <div class="flex flex-wrap items-center gap-2">
+                ${emp.qid_file_url ? `<a href="${emp.qid_file_url}" download="${esc(emp.qid_file_name || 'QID')}" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 font-semibold hover:bg-emerald-100">↓ QID PDF</a>` : ''}
+                ${emp.passport_file_url ? `<a href="${emp.passport_file_url}" download="${esc(emp.passport_file_name || 'Passport')}" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 font-semibold hover:bg-emerald-100">↓ Passport PDF</a>` : ''}
+                ${emp.agreement_file_url ? `<a href="${emp.agreement_file_url}" download="${esc(emp.agreement_file_name || 'Agreement')}" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 font-semibold hover:bg-emerald-100">↓ Agreement PDF</a>` : ''}
+                ${(!emp.qid_file_url && !emp.passport_file_url && !emp.agreement_file_url) ? `<span class="text-slate-400">No PDF files attached</span>` : ''}
+              </div>
+              <button type="button" onclick="printSingleEmployee('${portal.id || ''}', ${empIdx})"
+                class="text-protrack-700 font-bold hover:underline">
+                Print Sheet →
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openEmployeeDetailModal(portalId, empIdx) {
+      const portal = portalId ? (allPortals.find(p => p.id === portalId) || activePortal) : activePortal;
+      const emp = portal && portal.employees && portal.employees[empIdx];
+      if (!emp) return;
+
+      document.getElementById('emp-modal-title').textContent = `${emp.name || 'Employee'} — ${portal.company_name || 'ProTrack'}`;
+      document.getElementById('emp-modal-print-btn').onclick = () => {
+        closeEmployeeDetailModal();
+        printSingleEmployee(portalId, empIdx);
+      };
+
+      const docs = [
+        { title: 'Qatar ID (QID)', no: emp.qid_number, exp: emp.qid_expiry, url: emp.qid_file_url, name: emp.qid_file_name || `${emp.name}_QID` },
+        { title: 'Passport', no: emp.passport_number, exp: emp.passport_expiry, url: emp.passport_file_url, name: emp.passport_file_name || `${emp.name}_Passport` },
+        { title: 'Employment Agreement', no: emp.agreement_number, exp: emp.agreement_expiry, url: emp.agreement_file_url, name: emp.agreement_file_name || `${emp.name}_Agreement` }
+      ];
+
+      document.getElementById('emp-modal-body').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+            <p class="text-[10px] font-bold uppercase text-slate-400">Employee Name</p>
+            <p class="text-sm font-extrabold text-slate-900 mt-1">${esc(emp.name || '—')}</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+            <p class="text-[10px] font-bold uppercase text-slate-400">Company</p>
+            <p class="text-sm font-extrabold text-slate-900 mt-1">${esc(portal.company_name || '—')}</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+            <p class="text-[10px] font-bold uppercase text-slate-400">Joining Date</p>
+            <p class="text-sm font-extrabold text-slate-900 mt-1">${esc(isoToDMY(emp.joining_date) || '—')}</p>
+          </div>
+        </div>
+
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 border-b border-slate-200 text-[10px] font-extrabold uppercase text-slate-600">
+                <th class="p-3">Document Type</th>
+                <th class="p-3">Number</th>
+                <th class="p-3">Expiry (DD/MM/YYYY)</th>
+                <th class="p-3">Status</th>
+                <th class="p-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${docs.map(d => {
+                const st = getExpiryStatus(d.exp);
+                return `
+                  <tr>
+                    <td class="p-3 font-bold text-slate-900">${esc(d.title)}</td>
+                    <td class="p-3 font-semibold">${esc(d.no || '—')}</td>
+                    <td class="p-3">${esc(isoToDMY(d.exp) || '—')}</td>
+                    <td class="p-3">${st.badgeHtml}</td>
+                    <td class="p-3 text-right space-x-2">
+                      ${d.url ? `
+                        <a href="${d.url}" target="_blank" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold">Open</a>
+                        <a href="${d.url}" download="${esc(d.name)}" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Download</a>
+                      ` : `<span class="text-slate-400">No File</span>`}
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      document.getElementById('employee-detail-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeEmployeeDetailModal() {
+      document.getElementById('employee-detail-modal').classList.add('hidden');
+    }
+
+    function printSingleEmployee(portalId, empIdx) {
+      if (portalId) {
+        const found = allPortals.find(p => p.id === portalId);
+        if (found) activePortal = Object.assign(emptyPortal(), deepCopy(found));
+      }
+      singleEmployeePrintIndex = empIdx;
+      openPrintSheet(empIdx);
     }
 
     function renderCompanyExpiryFields() {
@@ -1043,6 +1555,7 @@
     async function refreshAllData() {
       await loadPortals();
       refreshExecutiveDashboard();
+      if (currentSidebarView === 'employees') renderEmployeeSearchDirectory();
       toast('Dashboard refreshed.', 'info');
     }
 
@@ -1064,14 +1577,16 @@
       }
 
       const vDash = document.getElementById('view-dashboard');
+      const vEmployees = document.getElementById('view-employees');
       const vFiltered = document.getElementById('view-filtered-alerts');
       const vEditor = document.getElementById('view-editor');
 
       vDash.classList.add('hidden');
+      vEmployees.classList.add('hidden');
       vFiltered.classList.add('hidden');
       vEditor.classList.add('hidden');
 
-      ['dashboard', 'companies', 'expiring', 'expired', 'editor'].forEach(k => {
+      ['dashboard', 'companies', 'employees', 'expiring', 'expired', 'editor'].forEach(k => {
         const btn = document.getElementById('nav-' + k);
         if (btn) {
           btn.className = 'w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-300 hover:bg-navy-900 hover:text-white';
@@ -1092,16 +1607,22 @@
         titleEl.textContent = isAdminUser ? 'Admin Executive Dashboard' : 'Executive Dashboard';
         subEl.textContent = isAdminUser
           ? 'All companies expiry alerts, registrations & quick vault access'
-          : 'Your company expiry alerts, registrations & employee records';
+          : 'Your company report, expiry alerts & employee records';
         mobTitle.textContent = 'Dashboard';
         refreshExecutiveDashboard();
       } else if (viewName === 'companies') {
         vDash.classList.remove('hidden');
         titleEl.textContent = isAdminUser ? 'All Registered Companies' : 'My Company Profile';
-        subEl.textContent = 'Browse companies, check expiry status & open full records';
-        mobTitle.textContent = 'Companies';
+        subEl.textContent = 'Company registration details, corporate documents & report';
+        mobTitle.textContent = 'Company';
         refreshExecutiveDashboard();
-        document.getElementById('company-directory-list')?.scrollIntoView({ behavior: 'smooth' });
+        document.getElementById('company-snapshot-card')?.scrollIntoView({ behavior: 'smooth' });
+      } else if (viewName === 'employees') {
+        vEmployees.classList.remove('hidden');
+        titleEl.textContent = 'Employees Directory & Search';
+        subEl.textContent = 'Search employees, view QID/Passport/Agreement details, download PDFs & print';
+        mobTitle.textContent = 'Employees';
+        renderEmployeeSearchDirectory();
       } else if (viewName === 'expiring' || viewName === 'expired') {
         vFiltered.classList.remove('hidden');
         const scopePortals = isAdminUser ? allPortals : [activePortal];
@@ -1209,7 +1730,7 @@
           activePortal = Object.assign(emptyPortal(), deepCopy(found));
         }
       }
-      openPrintSheet();
+      openPrintSheet(null);
     }
 
     async function adminDeletePortal(id) {
@@ -1582,70 +2103,162 @@
       }
     }
 
-    function openPrintSheet() {
+    function toggleAllReportSections(state) {
+      document.getElementById('rpt-chk-company').checked = state;
+      document.getElementById('rpt-chk-docs').checked = state;
+      document.getElementById('rpt-chk-employees').checked = state;
+      renderPrintSheetBody();
+    }
+
+    function openPrintSheet(onlyEmpIdx = null) {
+      singleEmployeePrintIndex = (typeof onlyEmpIdx === 'number') ? onlyEmpIdx : null;
       const p = activePortal || emptyPortal();
-      const emps = p.employees || [];
+      document.getElementById('report-modal-heading').textContent = `Full Report — ${p.company_name || 'ProTrack'}`;
+      renderPrintSheetBody();
+      document.getElementById('print-sheet-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderPrintSheetBody() {
+      const p = activePortal || emptyPortal();
+      const allEmps = p.employees || [];
+      const emps = (singleEmployeePrintIndex !== null && allEmps[singleEmployeePrintIndex])
+        ? [allEmps[singleEmployeePrintIndex]]
+        : allEmps;
+
+      const showCompany = document.getElementById('rpt-chk-company')?.checked ?? true;
+      const showDocs = document.getElementById('rpt-chk-docs')?.checked ?? true;
+      const showEmployees = document.getElementById('rpt-chk-employees')?.checked ?? true;
+
+      const corpDocs = [
+        { title: 'CR (Commercial Registration)', no: p.cr_number, exp: p.cr_expiry, url: p.cr_file_url, fileName: p.cr_file_name || 'CR_Document' },
+        { title: 'Baladiya License', no: p.baladiya_number, exp: p.baladiya_expiry, url: p.baladiya_file_url, fileName: p.baladiya_file_name || 'Baladiya_Document' },
+        { title: 'Computer Card (Establishment)', no: p.computer_card_number, exp: p.computer_card_expiry, url: p.computer_card_file_url, fileName: p.computer_card_file_name || 'Computer_Card' },
+        { title: 'Tax Card', no: p.tax_number, exp: '', url: '', fileName: '' }
+      ];
 
       document.getElementById('print-sheet-body').innerHTML = `
-        <div class="flex items-start justify-between gap-4 border-b pb-4">
+        <!-- Brand Header -->
+        <div class="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
           <div class="flex items-center gap-3.5">
             ${p.logo_url ? `<img src="${esc(p.logo_url)}" alt="Company Logo" class="w-14 h-14 object-contain border border-slate-200 rounded-xl p-1 bg-white" />` : ''}
             <div>
               <span class="text-[10px] font-bold uppercase tracking-wider text-protrack-700">ProTrack Report</span>
               <h2 class="text-xl font-extrabold text-slate-900">${esc(p.company_name || 'Company Report')}</h2>
-              <p class="text-slate-600 mt-1">
-                CR: <strong>${esc(p.cr_number || '—')}</strong> (Exp: ${esc(isoToDMY(p.cr_expiry) || '—')}) •
-                Baladiya: <strong>${esc(p.baladiya_number || '—')}</strong> (Exp: ${esc(isoToDMY(p.baladiya_expiry) || '—')}) •
-                Computer Card: <strong>${esc(p.computer_card_number || '—')}</strong> (Exp: ${esc(isoToDMY(p.computer_card_expiry) || '—')})
-              </p>
-              <p class="text-slate-500 mt-0.5">
-                Tax: <strong>${esc(p.tax_number || '—')}</strong> ${p.other_info ? `• Other: ${esc(p.other_info)}` : ''}
-              </p>
+              <p class="text-[11px] text-slate-500 mt-0.5">Generated via ProTrack Cloud Vault</p>
             </div>
           </div>
           <div class="text-right text-[11px] text-slate-500 font-semibold">ProTrack</div>
         </div>
 
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-100 border-b">
-                <th class="p-2">Name</th>
-                <th class="p-2">Joining</th>
-                <th class="p-2">QID &amp; Expiry</th>
-                <th class="p-2">Passport &amp; Expiry</th>
-                <th class="p-2">Agreement &amp; Expiry</th>
-                <th class="p-2 no-print">Files</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y">
-              ${emps.map(e => `
-                <tr>
-                  <td class="p-2 font-semibold">${esc(e.name || '—')}</td>
-                  <td class="p-2">${esc(isoToDMY(e.joining_date) || '—')}</td>
-                  <td class="p-2">${esc(e.qid_number || '—')} <span class="text-slate-500">(${esc(isoToDMY(e.qid_expiry) || '—')})</span></td>
-                  <td class="p-2">${esc(e.passport_number || '—')} <span class="text-slate-500">(${esc(isoToDMY(e.passport_expiry) || '—')})</span></td>
-                  <td class="p-2">${esc(e.agreement_number || '—')} <span class="text-slate-500">(${esc(isoToDMY(e.agreement_expiry) || '—')})</span></td>
-                  <td class="p-2 no-print space-x-2">
-                    ${e.qid_file_url ? `<a href="${e.qid_file_url}" target="_blank" class="text-protrack-700 underline">QID</a>` : ''}
-                    ${e.passport_file_url ? `<a href="${e.passport_file_url}" target="_blank" class="text-protrack-700 underline">Passport</a>` : ''}
-                    ${e.agreement_file_url ? `<a href="${e.agreement_file_url}" target="_blank" class="text-protrack-700 underline">Agreement</a>` : ''}
-                  </td>
-                </tr>
-              `).join('') || '<tr><td colspan="6" class="p-4 text-center text-slate-400">No employees</td></tr>'}
-            </tbody>
-          </table>
-        </div>
+        ${showCompany ? `
+          <div class="space-y-2.5">
+            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">Company &amp; Contact Details</h4>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+              <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+                <p class="text-[10px] font-semibold text-slate-400 uppercase">Company Name</p>
+                <p class="text-xs font-extrabold text-slate-900 mt-1">${esc(p.company_name || '—')}</p>
+              </div>
+              <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+                <p class="text-[10px] font-semibold text-slate-400 uppercase">CR Number</p>
+                <p class="text-xs font-extrabold text-slate-900 mt-1">${esc(p.cr_number || '—')}</p>
+              </div>
+              <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+                <p class="text-[10px] font-semibold text-slate-400 uppercase">Baladiya No.</p>
+                <p class="text-xs font-extrabold text-slate-900 mt-1">${esc(p.baladiya_number || '—')}</p>
+              </div>
+              <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+                <p class="text-[10px] font-semibold text-slate-400 uppercase">Tax Number</p>
+                <p class="text-xs font-extrabold text-slate-900 mt-1">${esc(p.tax_number || '—')}</p>
+              </div>
+              <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+                <p class="text-[10px] font-semibold text-slate-400 uppercase">User / Contact</p>
+                <p class="text-xs font-extrabold text-slate-900 mt-1 break-all">${esc(p.other_info || p.assigned_email || '—')}</p>
+              </div>
+            </div>
+          </div>
+        ` : ''}
+
+        ${showDocs ? `
+          <div class="space-y-2.5">
+            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">Corporate Documents (4)</h4>
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 text-[10px] font-bold uppercase">
+                    <th class="p-3">Document</th>
+                    <th class="p-3">Ref / No.</th>
+                    <th class="p-3">Expiry Date</th>
+                    <th class="p-3 no-print">File</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${corpDocs.map(d => `
+                    <tr>
+                      <td class="p-3 font-bold text-slate-900">${esc(d.title)}</td>
+                      <td class="p-3 font-semibold text-slate-700">${esc(d.no || '—')}</td>
+                      <td class="p-3 text-slate-600">${esc(isoToDMY(d.exp) || '—')}</td>
+                      <td class="p-3 no-print space-x-2">
+                        ${d.url ? `
+                          <a href="${d.url}" target="_blank" class="text-protrack-700 font-bold hover:underline">Open File</a>
+                          <span class="text-slate-300">|</span>
+                          <a href="${d.url}" download="${esc(d.fileName)}" class="text-emerald-700 font-bold hover:underline">Download</a>
+                        ` : '<span class="text-slate-400">None</span>'}
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ` : ''}
+
+        ${showEmployees ? `
+          <div class="space-y-2.5">
+            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">
+              ${singleEmployeePrintIndex !== null ? 'Selected Employee Record' : `Employees (${emps.length})`}
+            </h4>
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 text-[10px] font-bold uppercase">
+                    <th class="p-3">Name</th>
+                    <th class="p-3">Joining</th>
+                    <th class="p-3">QID &amp; Expiry</th>
+                    <th class="p-3">Passport &amp; Expiry</th>
+                    <th class="p-3">Agreement &amp; Expiry</th>
+                    <th class="p-3 no-print">Files</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${emps.map(e => `
+                    <tr>
+                      <td class="p-3 font-bold text-slate-900">${esc(e.name || '—')}</td>
+                      <td class="p-3">${esc(isoToDMY(e.joining_date) || '—')}</td>
+                      <td class="p-3">${esc(e.qid_number || '—')} <span class="text-slate-500">(${esc(isoToDMY(e.qid_expiry) || '—')})</span></td>
+                      <td class="p-3">${esc(e.passport_number || '—')} <span class="text-slate-500">(${esc(isoToDMY(e.passport_expiry) || '—')})</span></td>
+                      <td class="p-3">${esc(e.agreement_number || '—')} <span class="text-slate-500">(${esc(isoToDMY(e.agreement_expiry) || '—')})</span></td>
+                      <td class="p-3 no-print space-x-2">
+                        ${e.qid_file_url ? `<a href="${e.qid_file_url}" target="_blank" class="text-protrack-700 font-bold underline">QID</a>` : ''}
+                        ${e.passport_file_url ? `<a href="${e.passport_file_url}" target="_blank" class="text-protrack-700 font-bold underline">Passport</a>` : ''}
+                        ${e.agreement_file_url ? `<a href="${e.agreement_file_url}" target="_blank" class="text-protrack-700 font-bold underline">Agreement</a>` : ''}
+                      </td>
+                    </tr>
+                  `).join('') || '<tr><td colspan="6" class="p-4 text-center text-slate-400">No employees</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ` : ''}
 
         <div class="text-center text-xs font-semibold text-slate-600 pt-4 border-t border-slate-200">
           by ProTrack, Mob: +974 5598 1090
         </div>
       `;
-
-      document.getElementById('print-sheet-modal').classList.remove('hidden');
     }
 
     function closePrintSheet() {
+      singleEmployeePrintIndex = null;
       document.getElementById('print-sheet-modal').classList.add('hidden');
     }
 
@@ -1657,7 +2270,7 @@
         info: 'bg-navy-900 text-white'
       };
       const el = document.createElement('div');
-      el.className = `px-4 py-3 rounded-xl text-xs font-semibold shadow-lg ${colors[type] || colors.info}`;
+      el.className = `px-4 py-3 rounded-xl text-xs font-semibold shadow-lg anim-up ${colors[type] || colors.info}`;
       el.textContent = msg;
       box.appendChild(el);
       setTimeout(() => el.remove(), 3500);
