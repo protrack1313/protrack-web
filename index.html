@@ -221,6 +221,39 @@
     </div>
   </div>
 
+  <!-- RENEW SUBSCRIPTION MODAL (admin) -->
+  <div id="renew-modal" class="hidden fixed inset-0 z-[90] bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 space-y-4">
+      <div>
+        <h3 class="text-base font-extrabold text-slate-900">Renew Subscription</h3>
+        <p id="renew-company" class="text-xs text-slate-500 mt-0.5"></p>
+        <p id="renew-current" class="text-xs text-slate-500 mt-0.5"></p>
+      </div>
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 mb-1">New Valid Till (DD/MM/YYYY) — manual date</label>
+        <input type="text" id="renew-date" inputmode="numeric" placeholder="DD/MM/YYYY" oninput="autoSlashDMY(this)"
+          class="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-protrack-700" />
+        <div class="flex flex-wrap gap-2 mt-2">
+          <button type="button" onclick="renewQuickAdd(1)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold">+1 Month</button>
+          <button type="button" onclick="renewQuickAdd(3)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold">+3 Months</button>
+          <button type="button" onclick="renewQuickAdd(6)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold">+6 Months</button>
+          <button type="button" onclick="renewQuickAdd(12)" class="px-2.5 py-1.5 rounded-lg bg-sky-100 hover:bg-sky-200 text-protrack-800 text-[11px] font-semibold">+1 Year</button>
+        </div>
+        <p class="text-[10px] text-slate-400 mt-1.5">Quick buttons add to the current Valid Till (or to today if already expired). You can still type any date.</p>
+      </div>
+      <label class="flex items-center gap-2 text-xs text-slate-700">
+        <input type="checkbox" id="renew-activate" checked /> Also set status to Active (remove suspension)
+      </label>
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button type="button" onclick="saveRenewal(true)" class="text-[11px] font-semibold text-slate-500 hover:text-red-600">Remove expiry date</button>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeRenewModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold">Cancel</button>
+          <button type="button" id="renew-save-btn" onclick="saveRenewal(false)" class="px-4 py-2.5 rounded-xl bg-protrack-700 hover:bg-protrack-800 text-white text-xs font-semibold">Save Renewal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ACCOUNT SUSPENDED SCREEN -->
   <div id="suspended-view" class="hidden min-h-screen flex items-center justify-center bg-gradient-to-br from-navy-950 via-navy-900 to-slate-900 p-4">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden text-center">
@@ -301,6 +334,16 @@
               <span id="nav-companies-label">My Company</span>
             </span>
             <span id="badge-nav-companies" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
+          </button>
+
+          <!-- ADMIN ONLY: COMPANIES SUBSCRIPTION TAB -->
+          <button type="button" id="nav-subscriptions" onclick="setSidebarView('subscriptions')"
+            class="hidden w-full items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-300 hover:bg-navy-900 hover:text-white">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="badge-check" class="w-4 h-4 text-fuchsia-400"></i>
+              <span>Companies Subscription</span>
+            </span>
+            <span id="badge-nav-subs" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-300">0</span>
           </button>
 
           <!-- DEDICATED EMPLOYEES SEARCH & DIRECTORY TAB -->
@@ -384,6 +427,9 @@
           </div>
           <p id="exec-page-subtitle" class="text-xs text-slate-500 mt-0.5">Real-time company expiry alerts, registrations &amp; employee vault</p>
         </div>
+
+        <!-- SUBSCRIPTION CHIP (expiry date + remaining-days ring) -->
+        <div id="sub-header-chip" class="hidden"></div>
 
         <div class="flex items-center gap-2.5">
           <button type="button" onclick="openPrintSheet()"
@@ -725,6 +771,32 @@
           </div>
         </section>
 
+        <!-- VIEW: ADMIN COMPANIES SUBSCRIPTION -->
+        <section id="view-subscriptions" class="hidden space-y-5 anim-up">
+          <div id="subs-summary" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs">
+            <div class="p-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100">
+              <div>
+                <h3 class="text-sm font-bold uppercase tracking-wider text-navy-900">Subscription Manager</h3>
+                <p class="text-xs text-slate-500">Renew (manual date), Suspend or Activate any company • Access stops automatically after Valid Till</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <select id="subs-filter" onchange="renderSubscriptionsTab()"
+                  class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none">
+                  <option value="all">All</option>
+                  <option value="active">Active</option>
+                  <option value="expiring">Expiring ≤30d</option>
+                  <option value="expired">Expired</option>
+                  <option value="suspended">Suspended</option>
+                </select>
+                <input type="text" id="subs-search" oninput="renderSubscriptionsTab()" placeholder="Search company, email..."
+                  class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs w-44 focus:outline-none focus:border-protrack-700" />
+              </div>
+            </div>
+            <div id="subs-list" class="divide-y divide-slate-100"></div>
+          </div>
+        </section>
+
         <!-- VIEW 4: COMPANY & EMPLOYEES EDITOR -->
         <section id="view-editor" class="hidden space-y-6 anim-up">
 
@@ -858,6 +930,19 @@
                     class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-protrack-700"></textarea>
                   <p class="text-[10px] text-slate-400 mt-1">Leave "Valid Till" empty for no auto-expiry. Access stops automatically after that date.</p>
                 </div>
+              </div>
+
+              <!-- Create new company user login (Edge Function) -->
+              <div class="sm:col-span-2 pt-3 border-t border-dashed border-slate-200">
+                <label class="block text-xs font-bold text-emerald-700 mb-1">Create Login (User ID &amp; Password) for this company</label>
+                <p class="text-[10px] text-slate-400 mb-2">Email = "Assigned User Email" above. Password min 8 characters.</p>
+                <div class="flex flex-wrap items-center gap-2">
+                  <input type="text" id="new-user-password" placeholder="Password (min 8)"
+                    class="flex-1 min-w-[160px] px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-mono focus:outline-none focus:border-protrack-700" />
+                  <button type="button" onclick="generateUserPassword()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold">Generate</button>
+                  <button type="button" id="create-user-btn" onclick="adminCreateLoginUser()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Create Login</button>
+                </div>
+                <div id="new-user-result" class="hidden mt-2 text-xs bg-emerald-50 border border-emerald-200 rounded-xl p-3"></div>
               </div>
             </div>
           </div>
@@ -1476,6 +1561,9 @@
     }
 
     function refreshExecutiveDashboard() {
+      renderSubscriptionChip();
+      const subBadge = document.getElementById('badge-nav-subs');
+      if (subBadge && isAdminUser) subBadge.textContent = allPortals.length;
       const scopePortals = getScopePortals();
       const { expiring, expired, totalEmployees } = collectAllAlertsFromPortals(scopePortals);
       renderDashboardVisuals(scopePortals, expiring.length, expired.length);
@@ -1672,6 +1760,7 @@
       if (error) return toast('Status update failed: ' + error.message, 'error');
       await loadPortals();
       if (currentSidebarView === 'companies') renderCompanyDirectory();
+      if (currentSidebarView === 'subscriptions') renderSubscriptionsTab();
       toast(status === 'suspended' ? 'Company suspended.' : 'Company activated.', 'success');
     }
 
@@ -1691,6 +1780,230 @@
       document.getElementById('login-view').classList.add('hidden');
       document.getElementById('suspended-view').classList.remove('hidden');
       return true;
+    }
+
+    // ===== SUBSCRIPTION INFO / RING / TAB =====
+    function daysLeftOf(p) {
+      const v = p && p.subscription_valid_till;
+      if (!v || !/^\d{4}-\d{2}-\d{2}/.test(v)) return null;
+      const [y, m, d] = v.slice(0, 10).split('-').map(Number);
+      const [ty, tm, td] = todayISO().split('-').map(Number);
+      return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(ty, tm - 1, td)) / 86400000);
+    }
+
+    function subInfo(p) {
+      const d = daysLeftOf(p);
+      let key = 'active';
+      if (p.account_status === 'suspended') key = 'suspended';
+      else if (d !== null && d < 0) key = 'expired';
+      else if (d !== null && d <= 30) key = 'expiring';
+      else if (d === null) key = 'nodate';
+      const colors = { active: '#10b981', expiring: '#f59e0b', expired: '#ef4444', suspended: '#ef4444', nodate: '#94a3b8' };
+      const labels = { active: 'Active', expiring: 'Expiring Soon', expired: 'Expired', suspended: 'Suspended', nodate: 'Active • No expiry' };
+      const text = d === null ? 'no expiry date' : (d < 0 ? `expired ${-d} day${-d === 1 ? '' : 's'} ago` : (d === 0 ? 'last day' : `${d} day${d === 1 ? '' : 's'} left`));
+      return { key, days: d, color: colors[key], label: labels[key], text };
+    }
+
+    function subRing(info, size = 52, stroke = 6) {
+      const r = (size - stroke) / 2, c = 2 * Math.PI * r, mid = size / 2;
+      const frac = info.days === null ? 1 : Math.max(0, Math.min(1, info.days / 365));
+      const label = info.days === null ? '∞' : String(Math.max(0, info.days));
+      return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" class="shrink-0">
+        <circle cx="${mid}" cy="${mid}" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="${stroke}"/>
+        <circle cx="${mid}" cy="${mid}" r="${r}" fill="none" stroke="${info.color}" stroke-width="${stroke}" stroke-linecap="round"
+          stroke-dasharray="${(c * frac).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${mid} ${mid})"/>
+        <text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="${Math.round(size * 0.3)}" font-weight="800" fill="${info.color}">${label}</text>
+      </svg>`;
+    }
+
+    function renderSubscriptionChip() {
+      const el = document.getElementById('sub-header-chip');
+      if (!el) return;
+      if (!currentUser) { el.className = 'hidden'; return; }
+
+      if (isAdminUser) {
+        const infos = allPortals.map(subInfo);
+        const act = infos.filter(i => i.key === 'active' || i.key === 'nodate').length;
+        const soon = infos.filter(i => i.key === 'expiring').length;
+        const blocked = infos.filter(i => i.key === 'expired' || i.key === 'suspended').length;
+        el.className = 'flex items-center gap-3 px-3.5 py-2 rounded-2xl border border-fuchsia-200 bg-fuchsia-50/60 cursor-pointer hover:bg-fuchsia-50';
+        el.onclick = () => setSidebarView('subscriptions');
+        el.title = 'Open Companies Subscription';
+        el.innerHTML = `<div class="text-lg">🏷️</div>
+          <div class="leading-tight">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-fuchsia-700">Subscriptions</p>
+            <p class="text-[11px] text-slate-600"><b class="text-emerald-600">${act}</b> active • <b class="text-amber-600">${soon}</b> ≤30d • <b class="text-red-600">${blocked}</b> stopped</p>
+          </div>`;
+        return;
+      }
+
+      const p = (activePortal && activePortal.id) ? activePortal : getScopePortals()[0];
+      if (!p) { el.className = 'hidden'; return; }
+      const info = subInfo(p);
+      const bg = info.key === 'expiring' ? 'border-amber-200 bg-amber-50/70' : (info.key === 'nodate' || info.key === 'active') ? 'border-emerald-200 bg-emerald-50/50' : 'border-red-200 bg-red-50/70';
+      el.className = `flex items-center gap-3 px-3.5 py-1.5 rounded-2xl border ${bg}`;
+      el.onclick = null;
+      el.title = 'Portal subscription';
+      el.innerHTML = `${subRing(info, 46, 5)}
+        <div class="leading-tight">
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Subscription</p>
+          <p class="text-xs font-bold text-slate-900">${p.subscription_valid_till ? 'Valid till ' + esc(isoToDMY(p.subscription_valid_till)) : 'No expiry date set'}</p>
+          <p class="text-[11px] font-semibold" style="color:${info.color}">${esc(info.text)}${info.key === 'expiring' ? ' • Renew: ' + PROTRACK_CONTACT : ''}</p>
+        </div>`;
+    }
+
+    function renderSubscriptionsTab() {
+      if (!isAdminUser) return;
+      const q = (document.getElementById('subs-search')?.value || '').trim().toLowerCase();
+      const f = document.getElementById('subs-filter')?.value || 'all';
+      const rowsAll = allPortals.map(p => ({ p, i: subInfo(p) }));
+
+      const cnt = k => rowsAll.filter(r => k === 'active' ? (r.i.key === 'active' || r.i.key === 'nodate') : r.i.key === k).length;
+      const card = (label, n, cls) => `<div class="bg-white rounded-2xl border border-slate-200 p-4"><p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${label}</p><p class="text-2xl font-extrabold mt-1 ${cls}">${n}</p></div>`;
+      document.getElementById('subs-summary').innerHTML =
+        card('Total Companies', rowsAll.length, 'text-slate-900') + card('Active', cnt('active'), 'text-emerald-600') +
+        card('Expiring ≤ 30 Days', cnt('expiring'), 'text-amber-600') + card('Expired / Suspended', cnt('expired') + cnt('suspended'), 'text-red-600');
+
+      const rows = rowsAll.filter(({ p, i }) => {
+        if (f !== 'all' && !(f === 'active' ? (i.key === 'active' || i.key === 'nodate') : i.key === f)) return false;
+        if (!q) return true;
+        return (p.company_name || '').toLowerCase().includes(q) || (p.assigned_email || '').toLowerCase().includes(q) || (p.cr_number || '').toLowerCase().includes(q);
+      }).sort((a, b) => (a.i.days === null ? 1e9 : a.i.days) - (b.i.days === null ? 1e9 : b.i.days));
+
+      const box = document.getElementById('subs-list');
+      if (!rows.length) { box.innerHTML = '<div class="p-8 text-center text-xs text-slate-400">No companies found.</div>'; return; }
+
+      box.innerHTML = rows.map(({ p, i }) => {
+        const badge = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full text-white" style="background:${i.color}">${esc(i.label)}</span>`;
+        const susp = isPortalSuspended(p);
+        return `<div class="p-4 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5 min-w-0">
+            ${subRing(i, 56, 6)}
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h4 class="text-sm font-bold text-slate-900 truncate">${esc(p.company_name || 'Untitled Company')}</h4>${badge}
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">User: <span class="text-protrack-700 font-medium">${esc(p.assigned_email || '—')}</span> • Valid till: <strong>${p.subscription_valid_till ? esc(isoToDMY(p.subscription_valid_till)) : '—'}</strong> <span style="color:${i.color}">(${esc(i.text)})</span></p>
+              ${p.account_status === 'suspended' && p.suspension_reason ? `<p class="text-[11px] text-red-600 mt-0.5 truncate">Reason: ${esc(p.suspension_reason)}</p>` : ''}
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="openRenewModal('${p.id}')" class="px-3.5 py-2 rounded-xl bg-protrack-700 hover:bg-protrack-800 text-white text-xs font-semibold">Renew</button>
+            ${susp
+              ? `<button type="button" onclick="adminSetPortalStatus('${p.id}', 'active')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Activate</button>`
+              : `<button type="button" onclick="adminSetPortalStatus('${p.id}', 'suspended')" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold">Suspend</button>`}
+            <button type="button" onclick="openPortalInEditor('${p.id}')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">Open</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    // ===== RENEWAL =====
+    let renewTargetId = null;
+
+    function addMonthsISO(iso, m) {
+      const [y, mo, d] = iso.split('-').map(Number);
+      const t = new Date(Date.UTC(y, mo - 1 + m, 1));
+      const last = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate();
+      t.setUTCDate(Math.min(d, last));
+      return t.toISOString().slice(0, 10);
+    }
+
+    function openRenewModal(id) {
+      const p = allPortals.find(x => x.id === id);
+      if (!p) return;
+      renewTargetId = id;
+      document.getElementById('renew-company').textContent = p.company_name || 'Untitled Company';
+      document.getElementById('renew-current').textContent = p.subscription_valid_till
+        ? 'Current Valid Till: ' + isoToDMY(p.subscription_valid_till) + ' (' + subInfo(p).text + ')'
+        : 'Current Valid Till: not set';
+      document.getElementById('renew-date').value = '';
+      document.getElementById('renew-activate').checked = true;
+      document.getElementById('renew-modal').classList.remove('hidden');
+    }
+
+    function closeRenewModal() {
+      document.getElementById('renew-modal').classList.add('hidden');
+      renewTargetId = null;
+    }
+
+    function renewQuickAdd(months) {
+      const p = allPortals.find(x => x.id === renewTargetId);
+      if (!p) return;
+      const today = todayISO();
+      const cur = (p.subscription_valid_till || '').slice(0, 10);
+      const base = (cur && cur >= today) ? cur : today;
+      document.getElementById('renew-date').value = isoToDMY(addMonthsISO(base, months));
+    }
+
+    async function saveRenewal(removeExpiry) {
+      if (!isAdminUser || !renewTargetId) return;
+      const payload = { updated_at: new Date().toISOString() };
+      if (removeExpiry) {
+        if (!confirm('Remove expiry date? The portal will have no auto-expiry.')) return;
+        payload.subscription_valid_till = null;
+      } else {
+        const iso = dmyToISO(document.getElementById('renew-date').value.trim());
+        if (!iso) return toast('Enter a valid date in DD/MM/YYYY.', 'error');
+        if (iso < todayISO() && !confirm('This date is in the past — the portal will stay blocked. Continue?')) return;
+        payload.subscription_valid_till = iso;
+      }
+      if (document.getElementById('renew-activate').checked) {
+        payload.account_status = 'active';
+        payload.suspension_reason = null;
+      }
+      const btn = document.getElementById('renew-save-btn');
+      btn.disabled = true;
+      const { error } = await db.from('company_portals').update(payload).eq('id', renewTargetId);
+      btn.disabled = false;
+      if (error) return toast('Renewal failed: ' + error.message, 'error');
+      closeRenewModal();
+      await loadPortals();
+      if (currentSidebarView === 'subscriptions') renderSubscriptionsTab();
+      if (currentSidebarView === 'companies') renderCompanyDirectory();
+      toast('Subscription renewed.', 'success');
+    }
+
+    // ===== ADMIN: CREATE LOGIN FOR A NEW COMPANY USER (Supabase Edge Function) =====
+    function generateUserPassword() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+      const arr = new Uint32Array(10);
+      crypto.getRandomValues(arr);
+      document.getElementById('new-user-password').value = Array.from(arr, n => chars[n % chars.length]).join('') + '#7';
+    }
+
+    async function adminCreateLoginUser() {
+      if (!isAdminUser) return;
+      const email = document.getElementById('comp-assigned-email').value.trim().toLowerCase();
+      const password = document.getElementById('new-user-password').value;
+      if (!email) return toast('First enter the Assigned User Email.', 'error');
+      if (password.length < 8) return toast('Password must be at least 8 characters.', 'error');
+
+      const btn = document.getElementById('create-user-btn');
+      btn.disabled = true; btn.textContent = 'Creating...';
+      try {
+        const { data, error } = await db.functions.invoke('create-company-user', { body: { email, password } });
+        if (error) throw error;
+        if (data && data.error) throw new Error(data.error);
+        if (data && data.user_id) document.getElementById('comp-owner-uid').value = data.user_id;
+
+        const res = document.getElementById('new-user-result');
+        res.classList.remove('hidden');
+        res.innerHTML = `<p class="font-bold text-emerald-800">Login created. Share these details with the company:</p>
+          <p class="mt-1 font-mono">User ID: <b>${esc(email)}</b><br>Password: <b>${esc(password)}</b></p>
+          <button type="button" onclick="copyLoginDetails('${esc(email)}', '${esc(password)}')" class="mt-2 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold">Copy details</button>
+          <p class="mt-1 text-[10px] text-slate-500">Now click "Save Company &amp; Employees" to link this login to the company.</p>`;
+        toast('Login created. Click Save to link it with the company.', 'success');
+      } catch (err) {
+        toast('Create login failed: ' + (err.message || err), 'error');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Create Login';
+      }
+    }
+
+    function copyLoginDetails(email, password) {
+      const txt = `ProTrack Login\nUser ID: ${email}\nPassword: ${password}\nContact: ${PROTRACK_CONTACT}`;
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => toast('Copied.', 'success'));
     }
 
     function switchActiveCompany(id) {
@@ -1753,7 +2066,7 @@
                   ${subAlerts.expiring.length ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">${subAlerts.expiring.length} Expiring ≤30d</span>` : ''}
                 </div>
                 <p class="text-xs text-slate-500 mt-0.5">
-                  CR: <strong>${esc(p.cr_number || '—')}</strong> • Employees: <strong>${empCount}</strong>
+                  CR: <strong>${esc(p.cr_number || '—')}</strong> • Employees: <strong>${empCount}</strong>${p.subscription_valid_till ? ` • Subscription till: <strong>${esc(isoToDMY(p.subscription_valid_till))}</strong> <span class="text-slate-400">(${subInfo(p).text})</span>` : ''}
                   ${p.assigned_email ? ` • User: <span class="text-protrack-700 font-medium">${esc(p.assigned_email)}</span>` : ''}
                 </p>
               </div>
@@ -2176,6 +2489,8 @@
         roleSub.textContent = 'Admin • All Companies Vault';
         roleTag.textContent = '● Admin Access';
         adminBox.classList.remove('hidden');
+        const navSubs = document.getElementById('nav-subscriptions');
+        if (navSubs) { navSubs.classList.remove('hidden'); navSubs.classList.add('flex'); }
         adminBox.classList.add('grid');
         sidebarAddBtn.classList.remove('hidden');
         sidebarAddBtn.classList.add('flex');
@@ -2230,16 +2545,21 @@
       const vEmployees = document.getElementById('view-employees');
       const vFiltered = document.getElementById('view-filtered-alerts');
       const vEditor = document.getElementById('view-editor');
+      const vSubs = document.getElementById('view-subscriptions');
+      if (viewName === 'subscriptions' && !isAdminUser) viewName = 'dashboard';
+      currentSidebarView = viewName;
 
+      vSubs.classList.add('hidden');
       vDash.classList.add('hidden');
       vEmployees.classList.add('hidden');
       vFiltered.classList.add('hidden');
       vEditor.classList.add('hidden');
 
-      ['dashboard', 'companies', 'employees', 'expiring', 'expired', 'editor'].forEach(k => {
+      ['dashboard', 'companies', 'subscriptions', 'employees', 'expiring', 'expired', 'editor'].forEach(k => {
         const btn = document.getElementById('nav-' + k);
         if (btn) {
           btn.className = 'w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-300 hover:bg-navy-900 hover:text-white';
+          if (k === 'subscriptions' && !isAdminUser) btn.classList.add('hidden');
         }
       });
 
@@ -2267,6 +2587,12 @@
         mobTitle.textContent = 'Company';
         refreshExecutiveDashboard();
         document.getElementById('company-snapshot-card')?.scrollIntoView({ behavior: 'smooth' });
+      } else if (viewName === 'subscriptions') {
+        vSubs.classList.remove('hidden');
+        titleEl.textContent = 'Companies Subscription';
+        subEl.textContent = 'Active / Suspended / Renewal — manage every company portal subscription';
+        mobTitle.textContent = 'Subscriptions';
+        renderSubscriptionsTab();
       } else if (viewName === 'employees') {
         vEmployees.classList.remove('hidden');
         titleEl.textContent = 'Employees Directory & Search';
